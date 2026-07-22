@@ -1,7 +1,26 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { SiteLayout } from "@/components/SiteLayout";
-import { PageHeader } from "./about";
 import { Camera, Calendar, MapPin } from "lucide-react";
+
+function PageHeader({
+  eyebrow,
+  title,
+  sub,
+}: {
+  eyebrow: string;
+  title: React.ReactNode;
+  sub: string;
+}) {
+  return (
+    <section className="pt-24 pb-12 text-center">
+      <span className="text-xs uppercase tracking-[0.3em] text-primary">
+        {eyebrow}
+      </span>
+      <h1 className="mt-3 text-4xl md:text-5xl font-bold">{title}</h1>
+      <p className="mt-4 max-w-2xl mx-auto text-muted-foreground">{sub}</p>
+    </section>
+  );
+}
 
 export const Route = createFileRoute("/gallery")({
   head: () => ({

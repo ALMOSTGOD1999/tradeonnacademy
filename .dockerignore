@@ -1,0 +1,14 @@
+node_modules
+dist
+.wrangler
+.tanstack
+.output
+.vinxi
+.nitro
+.git
+*.log
+.env
+.env.local
+.DS_Store
+backend/node_modules
+backend/build
