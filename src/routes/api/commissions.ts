@@ -107,9 +107,7 @@ export const getMyCommissions = createServerFn({ method: "GET" })
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     return shares.map((s) => {
       const inv = invMap.get(s.investment_id) || ({} as any);
-      const monthlyReturn =
-        (inv.amount || 0) * ((inv.monthly_return_pct || 0) / 100);
-      const commissionPerMonth = monthlyReturn * (s.percentage / 100);
+      const commissionPerMonth = (inv.amount || 0) * (s.percentage / 100);
       const totalCommission = commissionPerMonth * 15;
 
       return {
@@ -117,7 +115,6 @@ export const getMyCommissions = createServerFn({ method: "GET" })
         investment_name: inv.name || "",
         investment_amount: inv.amount || 0,
         investment_status: inv.status || "",
-        monthly_return: monthlyReturn,
         commission_per_month: Math.round(commissionPerMonth * 100) / 100,
         total_commission: Math.round(totalCommission * 100) / 100,
         months_paid: inv.months_paid || 0,
