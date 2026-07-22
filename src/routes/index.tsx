@@ -166,7 +166,7 @@ function Landing() {
             <p className="font-mono text-xs uppercase tracking-[0.4em] text-primary mb-3">
               The curriculum
             </p>
-            <h2 className="text-4xl md:text-5xl font-bold">
+            <h2 className="text-2xl sm:text-4xl md:text-5xl font-bold">
               Trade with clarity.{" "}
               <span className="text-gradient-hero">Not luck.</span>
             </h2>
@@ -246,7 +246,7 @@ function Landing() {
           >
             <div className="absolute inset-0 grid-bg opacity-30" />
             <div className="relative">
-              <h2 className="text-4xl md:text-5xl font-bold text-white mb-4">
+              <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-white mb-4">
                 Your first green week starts Monday.
               </h2>
               <p className="text-white/80 max-w-xl mx-auto mb-8">

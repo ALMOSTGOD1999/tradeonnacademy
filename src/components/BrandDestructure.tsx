@@ -21,7 +21,7 @@ export function BrandDestructure() {
               {BRAND.split("").map((ch, i) => (
                 <motion.span
                   key={i}
-                  className="text-5xl md:text-7xl lg:text-8xl font-bold text-gradient-hero inline-block"
+                  className="text-3xl sm:text-5xl md:text-7xl lg:text-8xl font-bold text-gradient-hero inline-block"
                   initial={{ opacity: 0, y: 40, rotateX: -60 }}
                   animate={{ opacity: 1, y: 0, rotateX: 0 }}
                   transition={{
