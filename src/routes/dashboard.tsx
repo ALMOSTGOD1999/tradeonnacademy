@@ -151,12 +151,13 @@ function UserDashboard() {
               </span>
             </button>
             <button
-            onClick={() => setShowCreate(true)}
-            className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-primary-foreground font-semibold shadow-glow"
-          >
-            <Plus className="w-4 h-4" />
-            Add Investment
-          </button>
+              onClick={() => setShowCreate(true)}
+              className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-primary-foreground font-semibold shadow-glow"
+            >
+              <Plus className="w-4 h-4" />
+              Add Investment
+            </button>
+          </div>
         </div>
 
         {loading ? (
