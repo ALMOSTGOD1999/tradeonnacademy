@@ -184,3 +184,22 @@ CREATE POLICY "Payouts viewable by involved users"
     user_id = auth.uid() OR
     EXISTS (SELECT 1 FROM public.profiles WHERE id = auth.uid() AND role IN ('super_admin','admin'))
   );
+
+-- 8. Reward shares (commission distribution)
+
+CREATE TABLE IF NOT EXISTS public.reward_shares (
+  id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  investment_id   UUID REFERENCES public.investments(id) ON DELETE CASCADE,
+  user_id         TEXT,  -- TRD ID or null for non-registered people
+  name            TEXT NOT NULL,
+  percentage      NUMERIC NOT NULL,
+  created_at      TIMESTAMPTZ DEFAULT now()
+);
+
+ALTER TABLE public.reward_shares ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Reward shares viewable by involved users"
+  ON public.reward_shares FOR SELECT
+  USING (
+    EXISTS (SELECT 1 FROM public.profiles WHERE id = auth.uid() AND role IN ('super_admin','admin'))
+  );

@@ -150,7 +150,7 @@ function TreeNode({
     <div className="rounded-xl border border-border bg-card overflow-hidden">
       {/* Parent row */}
       <div className="flex items-center gap-4 p-4 bg-muted/30">
-        <div className="w-10 h-10 rounded-full bg-gradient-hero flex items-center justify-center text-background font-bold text-sm">
+        <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold text-sm">
           <User className="w-5 h-5" />
         </div>
         <div className="flex-1 min-w-0">

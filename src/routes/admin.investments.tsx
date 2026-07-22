@@ -9,6 +9,7 @@ import {
   rejectInvestment,
   getInvestmentDetail,
 } from "@/routes/api/investments";
+import { getRewardShares, saveRewardShares } from "@/routes/api/commissions";
 import type { Investment } from "@/lib/supabase/types";
 import { Landmark, Plus, X, Check, Ban, Eye, Pencil } from "lucide-react";
 import { toast } from "sonner";
@@ -401,7 +402,11 @@ function CreateModal({
             disabled={submitting}
             className="w-full py-3 rounded-xl bg-primary text-primary-foreground font-semibold shadow-glow disabled:opacity-50"
           >
-            {submitting ? "Creating..." : "Submit for review"}
+            {submitting
+              ? "Creating..."
+              : isSuperAdmin
+                ? "Create & Approve"
+                : "Submit for review"}
           </button>
         </form>
       </div>
@@ -465,6 +470,18 @@ function DetailModal({
     rewardPct: String(inv.reward_pct || ""),
   });
   const [saving, setSaving] = useState(false);
+  const [rewardShares, setRewardShares] = useState<
+    { id?: string; user_id?: string | null; name: string; percentage: number }[]
+  >([]);
+  const [newShareName, setNewShareName] = useState("");
+  const [newSharePct, setNewSharePct] = useState("");
+
+  // Load reward shares when opening edit
+  useEffect(() => {
+    if (editing) {
+      getRewardShares({ data: { investmentId: inv.id } }).then(setRewardShares);
+    }
+  }, [editing, inv.id]);
 
   const handleSave = async () => {
     setSaving(true);
@@ -488,6 +505,16 @@ function DetailModal({
         },
       });
       toast.success("Updated!");
+      // Save reward shares
+      if (rewardShares.length > 0) {
+        await saveRewardShares({
+          data: {
+            callerId: profile!.id,
+            investmentId: inv.id,
+            shares: rewardShares,
+          },
+        });
+      }
       setEditing(false);
       onRefresh();
       // reopen detail
@@ -581,13 +608,86 @@ function DetailModal({
               />
             </div>
             {isAdmin && (
-              <Field
-                label="Reward % (admin)"
-                type="number"
-                value={form.rewardPct}
-                onChange={(v) => setForm({ ...form, rewardPct: v })}
-                placeholder="Set reward percentage"
-              />
+              <>
+                <Field
+                  label="Reward % (admin)"
+                  type="number"
+                  value={form.rewardPct}
+                  onChange={(v) => setForm({ ...form, rewardPct: v })}
+                  placeholder="Set reward percentage"
+                />
+
+                {/* Reward Shares */}
+                <div className="border-t border-border pt-4">
+                  <label className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-2 block">
+                    Commission Distribution
+                  </label>
+
+                  {rewardShares.map((rs, i) => (
+                    <div key={i} className="flex items-center gap-2 mb-2">
+                      <span className="text-sm flex-1 truncate">{rs.name}</span>
+                      <span className="text-xs text-primary font-mono w-12 text-right">
+                        {rs.percentage}%
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setRewardShares(
+                            rewardShares.filter((_, j) => j !== i),
+                          )
+                        }
+                        className="p-1 text-muted-foreground hover:text-destructive"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  ))}
+
+                  <div className="flex gap-2 mt-3">
+                    <input
+                      type="text"
+                      placeholder="Name or TRD ID"
+                      value={newShareName}
+                      onChange={(e) => setNewShareName(e.target.value)}
+                      className="flex-1 px-3 py-2 rounded-lg bg-muted border border-border focus:border-primary focus:outline-none text-xs"
+                    />
+                    <input
+                      type="number"
+                      placeholder="%"
+                      value={newSharePct}
+                      onChange={(e) => setNewSharePct(e.target.value)}
+                      className="w-16 px-2 py-2 rounded-lg bg-muted border border-border focus:border-primary focus:outline-none text-xs text-right"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (!newShareName || !newSharePct) return;
+                        setRewardShares([
+                          ...rewardShares,
+                          {
+                            user_id: newShareName.startsWith("TRD")
+                              ? newShareName.toUpperCase()
+                              : null,
+                            name: newShareName,
+                            percentage: parseFloat(newSharePct),
+                          },
+                        ]);
+                        setNewShareName("");
+                        setNewSharePct("");
+                      }}
+                      className="px-3 py-2 rounded-lg bg-primary/10 text-primary text-xs font-semibold hover:bg-primary/20"
+                    >
+                      Add
+                    </button>
+                  </div>
+                  {rewardShares.length > 0 && (
+                    <p className="text-[10px] text-muted-foreground mt-2">
+                      Total distributed:{" "}
+                      {rewardShares.reduce((s, rs) => s + rs.percentage, 0)}%
+                    </p>
+                  )}
+                </div>
+              </>
             )}
             <button
               onClick={handleSave}

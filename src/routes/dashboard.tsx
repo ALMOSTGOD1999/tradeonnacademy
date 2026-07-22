@@ -73,8 +73,11 @@ function UserDashboard() {
       <header className="border-b border-border bg-card/50 backdrop-blur-md sticky top-0 z-40">
         <div className="max-w-7xl mx-auto flex items-center justify-between px-6 py-3">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-gradient-hero shadow-glow flex items-center justify-center">
-              <TrendingUp className="w-4 h-4 text-background" strokeWidth={3} />
+            <div className="w-8 h-8 rounded-lg bg-primary shadow-glow flex items-center justify-center">
+              <TrendingUp
+                className="w-4 h-4 text-primary-foreground"
+                strokeWidth={3}
+              />
             </div>
             <span className="font-bold text-lg">
               Tradeonn<span className="text-primary">.</span>

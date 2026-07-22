@@ -65,6 +65,15 @@ export interface Payout {
   created_at: string;
 }
 
+export interface RewardShare {
+  id: string;
+  investment_id: string;
+  user_id: string | null; // TRD user ID or null
+  name: string;
+  percentage: number;
+  created_at: string;
+}
+
 export interface Database {
   public: {
     Tables: {
@@ -170,6 +179,21 @@ export interface Database {
           amount?: number;
           status?: "pending" | "paid";
           paid_at?: string | null;
+        };
+        Relationships: [];
+      };
+      reward_shares: {
+        Row: RewardShare;
+        Insert: {
+          investment_id: string;
+          user_id?: string | null;
+          name: string;
+          percentage: number;
+        };
+        Update: {
+          user_id?: string | null;
+          name?: string;
+          percentage?: number;
         };
         Relationships: [];
       };

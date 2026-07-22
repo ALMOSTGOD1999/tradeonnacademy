@@ -33,8 +33,11 @@ function Landing() {
       >
         <div className="max-w-7xl mx-auto flex items-center justify-between px-6 py-4">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-gradient-hero shadow-glow flex items-center justify-center">
-              <LineChart className="w-4 h-4 text-background" strokeWidth={3} />
+            <div className="w-8 h-8 rounded-lg bg-primary shadow-glow flex items-center justify-center">
+              <LineChart
+                className="w-4 h-4 text-primary-foreground"
+                strokeWidth={3}
+              />
             </div>
             <span className="font-bold text-lg tracking-tight">
               Tradeonn<span className="text-primary">.</span>
