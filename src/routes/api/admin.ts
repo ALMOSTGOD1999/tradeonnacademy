@@ -414,3 +414,36 @@ export const lookupTrdId = createServerFn({ method: "GET" })
     if (!profile) return null;
     return profile as { display_name: string | null; user_id: string };
   });
+
+// ============================================================
+// deleteUser — super admin deletes user (master key: cryptoisascam)
+// ============================================================
+
+export const deleteUser = createServerFn({ method: "POST" })
+  .validator(
+    (data: { callerId: string; targetUserId: string; masterKey: string }) =>
+      data,
+  )
+  .handler(async ({ data }) => {
+    const { callerId, targetUserId, masterKey } = data;
+
+    if (masterKey !== "cryptoisascam") {
+      throw new Error("Invalid master key");
+    }
+
+    const supabase = createServerSupabase() as SupabaseClient;
+
+    const caller = await getProfile(supabase, callerId);
+    if (!caller || caller.role !== "super_admin") {
+      throw new Error("Only super admin can delete users");
+    }
+
+    if (targetUserId === callerId) {
+      throw new Error("Cannot delete yourself");
+    }
+
+    const { error } = await supabase.auth.admin.deleteUser(targetUserId);
+    if (error) throw new Error(error.message);
+
+    return { success: true };
+  });

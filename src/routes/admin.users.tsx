@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useAuth } from "@/lib/auth/auth-provider";
 import { useEffect, useState, useCallback } from "react";
-import { listUsers, updateUserRole } from "@/routes/api/admin";
+import { listUsers, updateUserRole, deleteUser } from "@/routes/api/admin";
 import type { Profile, UserRole } from "@/lib/supabase/types";
 import { toast } from "sonner";
 
@@ -19,6 +19,7 @@ function AdminUsersPage() {
   const [users, setUsers] = useState<Profile[]>([]);
   const [loading, setLoading] = useState(true);
   const [updating, setUpdating] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState<string | null>(null);
   const [filter, setFilter] = useState<UserRole | "all">("all");
   const [search, setSearch] = useState("");
 
@@ -52,6 +53,26 @@ function AdminUsersPage() {
       toast.error(err instanceof Error ? err.message : "Failed to update role");
     } finally {
       setUpdating(null);
+    }
+  };
+
+  const handleDelete = async (userId: string, key: string) => {
+    if (!currentUser || !key) return;
+    setDeleting(userId);
+    try {
+      await deleteUser({
+        data: {
+          callerId: currentUser.id,
+          targetUserId: userId,
+          masterKey: key,
+        },
+      });
+      toast.success("User deleted");
+      fetchUsers();
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : "Failed");
+    } finally {
+      setDeleting(null);
     }
   };
 
@@ -203,12 +224,26 @@ function AdminUsersPage() {
                       </td>
                       <td className="py-3 px-3">
                         {isSuperAdmin && !isSelf && (
-                          <button
-                            onClick={() => startImpersonating(u)}
-                            className="text-xs px-2 py-1 rounded bg-primary/10 text-primary hover:bg-primary/20 mr-2"
-                          >
-                            Login as
-                          </button>
+                          <>
+                            <button
+                              onClick={() => startImpersonating(u)}
+                              className="text-xs px-2 py-1 rounded bg-primary/10 text-primary hover:bg-primary/20 mr-1"
+                            >
+                              Login as
+                            </button>
+                            <button
+                              onClick={() => {
+                                const key = prompt(
+                                  "Enter master key to delete:",
+                                );
+                                if (key) handleDelete(u.id, key);
+                              }}
+                              disabled={deleting === u.id}
+                              className="text-xs px-2 py-1 rounded bg-destructive/10 text-destructive hover:bg-destructive/20"
+                            >
+                              {deleting === u.id ? "..." : "Delete"}
+                            </button>
+                          </>
                         )}
                         {!isSuperAdmin ? (
                           <span className="text-xs text-muted-foreground italic">
