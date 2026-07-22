@@ -1,31 +1,91 @@
 import { createServer } from "node:http";
+import { readFileSync, existsSync } from "node:fs";
+import { join, extname } from "node:path";
 
-// Import the TanStack Start server entry (exports a fetch handler)
-const { default: handler } = await import("./dist/server/server.js");
-const fetch = handler.fetch || handler.default?.fetch || handler;
+const CLIENT_DIR = join(import.meta.dirname, "dist", "client");
+
+// MIME types for static files
+const MIME = {
+  ".js": "application/javascript",
+  ".css": "text/css",
+  ".svg": "image/svg+xml",
+  ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".ico": "image/x-icon",
+  ".woff2": "font/woff2",
+};
+
+// Import the TanStack SSR fetch handler
+const handlerMod = await import("./dist/server/server.js");
+const ssrFetch =
+  handlerMod.default?.fetch || handlerMod.fetch || handlerMod.default;
 
 const server = createServer(async (req, res) => {
-  const url = `http://${req.headers.host}${req.url}`;
-  const body = req.method !== "GET" && req.method !== "HEAD"
-    ? await readBody(req)
-    : undefined;
+  try {
+    // Build full URL for SSR handler
+    const host = req.headers.host || "localhost";
+    const url = `http://${host}${req.url}`;
 
-  const webReq = new Request(url, {
-    method: req.method,
-    headers: req.headers,
-    body,
-  });
+    // First try SSR handler
+    const body =
+      req.method !== "GET" && req.method !== "HEAD"
+        ? await readBody(req)
+        : undefined;
 
-  const webRes = await fetch(webReq);
+    const webReq = new Request(url, {
+      method: req.method,
+      headers: req.headers,
+      body,
+    });
 
-  res.writeHead(webRes.status, Object.fromEntries(webRes.headers));
-  if (webRes.body) {
-    for await (const chunk of webRes.body) {
-      res.write(chunk);
+    const webRes = await ssrFetch(webReq);
+
+    // If SSR returned 404 for a GET, try serving static file
+    if (webRes.status === 404 && req.method === "GET") {
+      const staticFile = serveStatic(req.url);
+      if (staticFile) {
+        res.writeHead(200, staticFile.headers);
+        res.end(staticFile.body);
+        return;
+      }
     }
+
+    // Forward SSR response
+    const headers = {};
+    webRes.headers.forEach((v, k) => (headers[k] = v));
+    res.writeHead(webRes.status, headers);
+
+    if (webRes.body) {
+      for await (const chunk of webRes.body) {
+        res.write(chunk);
+      }
+    }
+    res.end();
+  } catch (err) {
+    console.error(err);
+    res.writeHead(500);
+    res.end("Internal Server Error");
   }
-  res.end();
 });
+
+function serveStatic(pathname) {
+  // Remove query string
+  const cleanPath = pathname.split("?")[0];
+  const filePath = join(CLIENT_DIR, cleanPath);
+
+  if (!existsSync(filePath)) return null;
+
+  const ext = extname(filePath).toLowerCase();
+  const contentType = MIME[ext] || "application/octet-stream";
+
+  return {
+    body: readFileSync(filePath),
+    headers: {
+      "Content-Type": contentType,
+      "Cache-Control": "public, max-age=31536000, immutable",
+    },
+  };
+}
 
 function readBody(req) {
   return new Promise((resolve) => {
