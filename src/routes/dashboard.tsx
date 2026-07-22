@@ -16,6 +16,8 @@ import {
   Users,
   TrendingUp,
   LogOut,
+  Copy,
+  Check,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -34,6 +36,18 @@ function UserDashboard() {
   const [showCreate, setShowCreate] = useState(false);
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [showDetail, setShowDetail] = useState<any>(null);
+  const [copied, setCopied] = useState(false);
+
+  const referralLink = profile?.user_id
+    ? `${window.location.origin}/login?ref=${profile.user_id}`
+    : "";
+
+  const copyReferral = () => {
+    if (!referralLink) return;
+    navigator.clipboard.writeText(referralLink);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
 
   const fetch = useCallback(() => {
     if (!profile?.id) return;
@@ -122,7 +136,21 @@ function UserDashboard() {
 
         <div className="flex items-center justify-between mb-6">
           <h2 className="text-xl font-bold">My Investments</h2>
-          <button
+          <div className="flex gap-2">
+            <button
+              onClick={copyReferral}
+              className="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-border hover:border-primary text-xs sm:text-sm font-medium transition-colors"
+            >
+              {copied ? (
+                <Check className="w-4 h-4 text-primary" />
+              ) : (
+                <Copy className="w-4 h-4" />
+              )}
+              <span className="hidden sm:inline">
+                {copied ? "Copied!" : "Referral"}
+              </span>
+            </button>
+            <button
             onClick={() => setShowCreate(true)}
             className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-primary-foreground font-semibold shadow-glow"
           >

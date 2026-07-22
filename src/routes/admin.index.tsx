@@ -90,19 +90,17 @@ function AdminDashboard() {
         </div>
 
         <div className="flex gap-3">
-          {!isSuperAdmin && (
-            <button
-              onClick={copyReferral}
-              className="flex items-center gap-2 px-4 py-2 rounded-xl border border-border hover:border-primary text-sm font-medium transition-colors"
-            >
-              {copied ? (
-                <Check className="w-4 h-4 text-primary" />
-              ) : (
-                <Copy className="w-4 h-4" />
-              )}
-              {copied ? "Copied!" : "Copy referral link"}
-            </button>
-          )}
+          <button
+            onClick={copyReferral}
+            className="flex items-center gap-2 px-4 py-2 rounded-xl border border-border hover:border-primary text-sm font-medium transition-colors"
+          >
+            {copied ? (
+              <Check className="w-4 h-4 text-primary" />
+            ) : (
+              <Copy className="w-4 h-4" />
+            )}
+            {copied ? "Copied!" : "Copy referral link"}
+          </button>
           <button
             onClick={() => setShowCreateModal(true)}
             className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-primary-foreground font-semibold shadow-glow hover:shadow-magenta transition-all"
