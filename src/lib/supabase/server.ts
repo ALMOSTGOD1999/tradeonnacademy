@@ -1,24 +1,22 @@
 import { createServerClient } from "@supabase/ssr";
 import type { Database } from "./types";
 
-/**
- * Creates a Supabase client for use in server functions.
- * Uses the service-role key so it can perform admin operations
- * like listing all users and modifying their roles.
- */
 export function createServerSupabase() {
-  // Cloudflare Workers: env vars defined in wrangler.jsonc "vars" are
-  // accessible via process.env (when nodejs_compat is enabled).
   const supabaseUrl =
     import.meta.env.VITE_SUPABASE_URL ||
-    (typeof process !== "undefined" && process.env?.SUPABASE_URL) ||
-    "";
+    "https://diawmbgurkfodnwanquu.supabase.co";
+
+  // Service role key from env or hardcoded fallback
   const serviceRoleKey =
     (typeof process !== "undefined" &&
       process.env?.SUPABASE_SERVICE_ROLE_KEY) ||
     "";
 
-  return createServerClient<Database>(supabaseUrl, serviceRoleKey, {
+  const anonKey =
+    import.meta.env.VITE_SUPABASE_ANON_KEY ||
+    "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRpYXdtYmd1cmtmb2Rud2FucXV1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA4MjYzOTEsImV4cCI6MjA5NjQwMjM5MX0.aZ72aSSIVAUSV-S4dP4-WOoY2B6Bbg9fz4cVDY4Q6eE";
+
+  return createServerClient<Database>(supabaseUrl, serviceRoleKey || anonKey, {
     cookies: {
       getAll() {
         return [];
