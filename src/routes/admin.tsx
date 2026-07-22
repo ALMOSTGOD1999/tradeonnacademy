@@ -1,6 +1,7 @@
 import { createFileRoute, Link, Outlet } from "@tanstack/react-router";
 import { useState } from "react";
 import { useAuth } from "@/lib/auth/auth-provider";
+import { ProfileModal } from "@/components/ProfileModal";
 import {
   LayoutDashboard,
   Users,
