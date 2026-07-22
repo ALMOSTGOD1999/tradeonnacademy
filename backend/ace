@@ -1,0 +1,17 @@
+#!/usr/bin/env node
+import 'reflect-metadata'
+import { Kernel, handleError, listDirectoryFiles } from '@adonisjs/core/ace'
+
+const kernel = Kernel.create()
+kernel.defineFlag('help', {
+  type: 'boolean',
+  description: 'Display help',
+  alias: 'h',
+})
+
+await kernel.handle([
+  './commands',
+  ...listDirectoryFiles(new URL('./commands', import.meta.url)),
+])
+
+handleError(kernel.exitCode)
