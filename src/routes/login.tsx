@@ -163,7 +163,6 @@ function LoginPage() {
           {/* Tabs */}
           <div className="relative flex p-1 rounded-xl bg-muted mb-8 border border-border">
             <motion.div
-              layoutId="tab-pill"
               className="absolute inset-y-1 w-[calc(50%-4px)] rounded-lg bg-primary shadow-glow"
               animate={{ x: mode === "login" ? 4 : "calc(100% + 4px)" }}
               transition={{ type: "spring", stiffness: 300, damping: 30 }}
@@ -197,7 +196,7 @@ function LoginPage() {
               <p className="text-sm text-muted-foreground mb-8">
                 {mode === "login"
                   ? "Log in to pick up where the market left you."
-                  : "7-day free trial. No card. Real charts."}
+                  : "Join Tradeonn Academy and start your journey."}
               </p>
 
               <form onSubmit={handleSubmit} className="space-y-4">

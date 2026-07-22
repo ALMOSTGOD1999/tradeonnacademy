@@ -148,6 +148,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     // Create the profile row (pending until approved by super admin)
     if (data.user) {
+      // Generate TRD ID for new signups
+      let trdId = "";
+      for (let i = 0; i < 5; i++) {
+        const digits = Array.from({ length: 6 }, () =>
+          Math.floor(Math.random() * 10),
+        ).join("");
+        trdId = `TRD${digits}`;
+        const { data: existing } = await supabase
+          .from("profiles")
+          .select("user_id")
+          .eq("user_id", trdId)
+          .maybeSingle();
+        if (!existing) break;
+      }
+
       // Check if referred by super admin — then make them admin
       let role = "user";
       if (referralUserId === "TRD000001") {
@@ -157,6 +172,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       await (supabase as any).from("profiles").upsert({
         id: data.user.id,
+        user_id: trdId,
         display_name: displayName,
         email,
         phone: extraFields?.phone || null,
