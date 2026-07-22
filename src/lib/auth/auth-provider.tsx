@@ -15,6 +15,9 @@ interface AuthState {
   session: Session | null;
   profile: Profile | null;
   loading: boolean;
+  impersonatingProfile: Profile | null;
+  startImpersonating: (targetProfile: Profile) => void;
+  stopImpersonating: () => void;
   signIn: (
     email: string,
     password: string,
@@ -46,6 +49,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
+  const [impersonatingProfile, setImpersonatingProfile] =
+    useState<Profile | null>(null);
 
   const supabase = createClient();
 
@@ -178,22 +183,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setProfile(null);
   };
 
-  const role: UserRole = profile?.role ?? "user";
+  const role: UserRole = impersonatingProfile?.role || profile?.role || "user";
+
+  const displayProfile = impersonatingProfile || profile;
 
   return (
     <AuthContext.Provider
       value={{
         user,
         session,
-        profile,
+        profile: displayProfile,
         loading,
+        impersonatingProfile,
+        startImpersonating: (p) => setImpersonatingProfile(p),
+        stopImpersonating: () => setImpersonatingProfile(null),
         signIn,
         signUp,
         signOut,
         refreshProfile,
         isAdmin: role === "admin" || role === "super_admin",
         isSuperAdmin: role === "super_admin",
-        isActive: profile?.status === "active",
+        isActive: displayProfile?.status === "active",
       }}
     >
       {children}

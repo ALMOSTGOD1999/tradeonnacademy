@@ -10,7 +10,12 @@ export const Route = createFileRoute("/admin/users")({
 });
 
 function AdminUsersPage() {
-  const { profile: currentUser, refreshProfile } = useAuth();
+  const {
+    profile: currentUser,
+    refreshProfile,
+    isSuperAdmin,
+    startImpersonating,
+  } = useAuth();
   const [users, setUsers] = useState<Profile[]>([]);
   const [loading, setLoading] = useState(true);
   const [updating, setUpdating] = useState<string | null>(null);
@@ -197,6 +202,14 @@ function AdminUsersPage() {
                         {u.parent_user_id || "—"}
                       </td>
                       <td className="py-3 px-3">
+                        {isSuperAdmin && !isSelf && (
+                          <button
+                            onClick={() => startImpersonating(u)}
+                            className="text-xs px-2 py-1 rounded bg-primary/10 text-primary hover:bg-primary/20 mr-2"
+                          >
+                            Login as
+                          </button>
+                        )}
                         {!isSuperAdmin ? (
                           <span className="text-xs text-muted-foreground italic">
                             Only super admins

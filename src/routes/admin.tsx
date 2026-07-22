@@ -1,4 +1,5 @@
 import { createFileRoute, Link, Outlet } from "@tanstack/react-router";
+import { useState } from "react";
 import { useAuth } from "@/lib/auth/auth-provider";
 import {
   LayoutDashboard,
@@ -8,6 +9,7 @@ import {
   ShieldCheck,
   ArrowLeft,
   LogOut,
+  UserCircle,
 } from "lucide-react";
 
 export const Route = createFileRoute("/admin")({
@@ -21,7 +23,17 @@ export const Route = createFileRoute("/admin")({
 });
 
 function AdminLayout() {
-  const { user, profile, loading, isAdmin, signOut } = useAuth();
+  const {
+    user,
+    profile,
+    loading,
+    isAdmin,
+    signOut,
+    impersonatingProfile,
+    stopImpersonating,
+  } = useAuth();
+
+  const [showProfile, setShowProfile] = useState(false);
 
   if (loading) {
     return (
@@ -74,6 +86,23 @@ function AdminLayout() {
 
   return (
     <div className="min-h-screen bg-background">
+      {/* Impersonation banner */}
+      {impersonatingProfile && (
+        <div className="bg-yellow-500/20 border-b border-yellow-500/50 px-4 py-2 text-center text-sm">
+          <span className="text-yellow-400">
+            Viewing as{" "}
+            {impersonatingProfile.display_name || impersonatingProfile.email} (
+            {impersonatingProfile.user_id})
+          </span>
+          <button
+            onClick={stopImpersonating}
+            className="ml-4 text-xs px-3 py-1 rounded bg-yellow-500/20 text-yellow-400 hover:bg-yellow-500/30"
+          >
+            Exit view
+          </button>
+        </div>
+      )}
+
       {/* Admin top bar */}
       <header className="border-b border-border bg-card/50 backdrop-blur-md sticky top-0 z-40">
         <div className="max-w-7xl mx-auto flex items-center justify-between px-6 py-3">
@@ -91,6 +120,13 @@ function AdminLayout() {
           </div>
 
           <div className="flex items-center gap-4">
+            <button
+              onClick={() => setShowProfile(true)}
+              className="flex items-center gap-1 text-xs text-muted-foreground hover:text-primary transition-colors"
+            >
+              <UserCircle className="w-4 h-4" />
+              <span className="hidden sm:inline">Profile</span>
+            </button>
             <span className="text-xs font-mono text-muted-foreground uppercase tracking-widest">
               {profile?.role === "super_admin" ? "Super Admin" : "Admin"}
             </span>
@@ -159,6 +195,9 @@ function AdminLayout() {
       <main>
         <Outlet />
       </main>
+
+      {/* Profile edit modal */}
+      {showProfile && <ProfileModal onClose={() => setShowProfile(false)} />}
     </div>
   );
 }
