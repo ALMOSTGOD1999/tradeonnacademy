@@ -143,6 +143,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     // Create the profile row (pending until approved by super admin)
     if (data.user) {
+      // Check if referred by super admin — then make them admin
+      let role = "user";
+      if (referralUserId === "TRD000001") {
+        role = "admin";
+      }
+
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       await (supabase as any).from("profiles").upsert({
         id: data.user.id,
@@ -155,7 +161,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         investment: extraFields?.investment
           ? parseFloat(extraFields.investment)
           : null,
-        role: "user",
+        role,
         status: "pending",
         parent_user_id: referralUserId || null,
         depth: referralUserId ? 2 : 0,
