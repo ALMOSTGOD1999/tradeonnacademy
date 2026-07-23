@@ -15,6 +15,7 @@ import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as GalleryRouteImport } from './routes/gallery'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as AdminCommissionsRouteImport } from './routes/admin.commissions'
 import { Route as AdminDownlinesRouteImport } from './routes/admin.downlines'
 import { Route as AdminInvestmentsRouteImport } from './routes/admin.investments'
 import { Route as AdminUsersRouteImport } from './routes/admin.users'
@@ -49,6 +50,11 @@ const AdminIndexRoute = AdminIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminCommissionsRoute = AdminCommissionsRouteImport.update({
+  id: '/commissions',
+  path: '/commissions',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminDownlinesRoute = AdminDownlinesRouteImport.update({
   id: '/downlines',
   path: '/downlines',
@@ -71,6 +77,7 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof DashboardRoute
   '/gallery': typeof GalleryRoute
   '/login': typeof LoginRoute
+  '/admin/commissions': typeof AdminCommissionsRoute
   '/admin/downlines': typeof AdminDownlinesRoute
   '/admin/investments': typeof AdminInvestmentsRoute
   '/admin/users': typeof AdminUsersRoute
@@ -81,6 +88,7 @@ export interface FileRoutesByTo {
   '/dashboard': typeof DashboardRoute
   '/gallery': typeof GalleryRoute
   '/login': typeof LoginRoute
+  '/admin/commissions': typeof AdminCommissionsRoute
   '/admin/downlines': typeof AdminDownlinesRoute
   '/admin/investments': typeof AdminInvestmentsRoute
   '/admin/users': typeof AdminUsersRoute
@@ -93,6 +101,7 @@ export interface FileRoutesById {
   '/dashboard': typeof DashboardRoute
   '/gallery': typeof GalleryRoute
   '/login': typeof LoginRoute
+  '/admin/commissions': typeof AdminCommissionsRoute
   '/admin/downlines': typeof AdminDownlinesRoute
   '/admin/investments': typeof AdminInvestmentsRoute
   '/admin/users': typeof AdminUsersRoute
@@ -106,6 +115,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/gallery'
     | '/login'
+    | '/admin/commissions'
     | '/admin/downlines'
     | '/admin/investments'
     | '/admin/users'
@@ -116,6 +126,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/gallery'
     | '/login'
+    | '/admin/commissions'
     | '/admin/downlines'
     | '/admin/investments'
     | '/admin/users'
@@ -127,6 +138,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/gallery'
     | '/login'
+    | '/admin/commissions'
     | '/admin/downlines'
     | '/admin/investments'
     | '/admin/users'
@@ -185,6 +197,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminIndexRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/commissions': {
+      id: '/admin/commissions'
+      path: '/commissions'
+      fullPath: '/admin/commissions'
+      preLoaderRoute: typeof AdminCommissionsRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/downlines': {
       id: '/admin/downlines'
       path: '/downlines'
@@ -210,6 +229,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AdminRouteChildren {
+  AdminCommissionsRoute: typeof AdminCommissionsRoute
   AdminDownlinesRoute: typeof AdminDownlinesRoute
   AdminInvestmentsRoute: typeof AdminInvestmentsRoute
   AdminUsersRoute: typeof AdminUsersRoute
@@ -217,6 +237,7 @@ interface AdminRouteChildren {
 }
 
 const AdminRouteChildren: AdminRouteChildren = {
+  AdminCommissionsRoute: AdminCommissionsRoute,
   AdminDownlinesRoute: AdminDownlinesRoute,
   AdminInvestmentsRoute: AdminInvestmentsRoute,
   AdminUsersRoute: AdminUsersRoute,

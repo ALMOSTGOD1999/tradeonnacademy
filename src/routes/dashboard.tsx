@@ -7,6 +7,7 @@ import {
   getInvestmentDetail,
 } from "@/routes/api/investments";
 import { getDownlines } from "@/routes/api/admin";
+import { getMyCommissions } from "@/routes/api/commissions";
 import type { Investment, Profile } from "@/lib/supabase/types";
 import {
   Landmark,
@@ -18,6 +19,7 @@ import {
   LogOut,
   Copy,
   Check,
+  Wallet,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -32,6 +34,19 @@ function UserDashboard() {
   const { profile, user, signOut } = useAuth();
   const [investments, setInvestments] = useState<Investment[]>([]);
   const [downlines, setDownlines] = useState<Profile[]>([]);
+  const [commissions, setCommissions] = useState<
+    {
+      id: string;
+      name: string;
+      percentage: number;
+      investment_name: string;
+      investment_amount: number;
+      commission_per_month: number;
+      total_commission: number;
+      months_paid: number;
+      earned_so_far: number;
+    }[]
+  >([]);
   const [loading, setLoading] = useState(true);
   const [showCreate, setShowCreate] = useState(false);
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -50,18 +65,22 @@ function UserDashboard() {
   };
 
   const fetch = useCallback(() => {
-    if (!profile?.id) return;
+    if (!profile?.id || !profile?.user_id) return;
     Promise.all([
       listInvestments({ data: { callerId: profile.id } }),
       getDownlines({ data: { callerId: profile.id } }),
+      getMyCommissions({
+        data: { userId: profile.id, userTrdId: profile.user_id },
+      }),
     ])
-      .then(([inv, dls]) => {
+      .then(([inv, dls, comms]) => {
         setInvestments(inv);
         setDownlines(dls);
+        setCommissions(comms);
       })
       .catch(console.error)
       .finally(() => setLoading(false));
-  }, [profile?.id]);
+  }, [profile?.id, profile?.user_id]);
 
   useEffect(() => {
     fetch();
@@ -178,6 +197,55 @@ function UserDashboard() {
             {investments.map((inv) => (
               <InvCard key={inv.id} inv={inv} onView={() => openDetail(inv)} />
             ))}
+          </div>
+        )}
+
+        {/* Commissions */}
+        <h2 className="text-xl font-bold mt-12 mb-4 flex items-center gap-2">
+          <Wallet className="w-5 h-5 text-primary" />
+          My Commissions
+        </h2>
+        {commissions.length === 0 ? (
+          <p className="text-sm text-muted-foreground">
+            No commission allocations yet.
+          </p>
+        ) : (
+          <div className="space-y-3">
+            {commissions.map((c) => (
+              <div
+                key={c.id}
+                className="flex items-center gap-4 p-4 rounded-xl bg-card border border-border"
+              >
+                <div className="flex-1 min-w-0">
+                  <div className="font-semibold text-sm">
+                    {c.investment_name}
+                  </div>
+                  <div className="text-xs text-muted-foreground mt-0.5">
+                    {c.name} · {c.percentage}%
+                  </div>
+                </div>
+                <div className="text-right shrink-0">
+                  <div className="text-sm font-bold text-primary">
+                    ₹{c.commission_per_month.toLocaleString()}/mo
+                  </div>
+                  <div className="text-[10px] text-green-400">
+                    Earned ₹{c.earned_so_far.toLocaleString()} · Total ₹
+                    {c.total_commission.toLocaleString()}
+                  </div>
+                </div>
+              </div>
+            ))}
+            <div className="flex items-center justify-between p-4 rounded-xl bg-muted/50 border border-border">
+              <span className="text-xs text-muted-foreground uppercase tracking-widest">
+                Total earned
+              </span>
+              <span className="text-lg font-bold text-primary">
+                ₹
+                {commissions
+                  .reduce((s, c) => s + c.earned_so_far, 0)
+                  .toLocaleString()}
+              </span>
+            </div>
           </div>
         )}
 

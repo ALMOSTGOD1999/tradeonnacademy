@@ -11,6 +11,7 @@ import {
   ArrowLeft,
   LogOut,
   UserCircle,
+  Wallet,
 } from "lucide-react";
 
 export const Route = createFileRoute("/admin")({
@@ -189,6 +190,17 @@ function AdminLayout() {
           >
             <Landmark className="w-4 h-4 flex-shrink-0" />
             <span className="hidden sm:inline">Investments</span>
+          </Link>
+          <Link
+            to="/admin/commissions"
+            activeProps={{ className: "bg-muted text-foreground" }}
+            inactiveProps={{
+              className: "text-muted-foreground hover:text-foreground",
+            }}
+            className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors whitespace-nowrap"
+          >
+            <Wallet className="w-4 h-4 flex-shrink-0" />
+            <span className="hidden sm:inline">Commissions</span>
           </Link>
         </nav>
       </header>
