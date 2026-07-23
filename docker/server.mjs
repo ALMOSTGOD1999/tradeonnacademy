@@ -1,5 +1,5 @@
 import { createServer } from "node:http";
-import { readFileSync, existsSync } from "node:fs";
+import { readFileSync, existsSync, statSync } from "node:fs";
 import { join, extname } from "node:path";
 
 const CLIENT_DIR = join(import.meta.dirname, "dist", "client");
@@ -7,12 +7,19 @@ const CLIENT_DIR = join(import.meta.dirname, "dist", "client");
 // MIME types for static files
 const MIME = {
   ".js": "application/javascript",
+  ".mjs": "application/javascript",
   ".css": "text/css",
   ".svg": "image/svg+xml",
   ".png": "image/png",
   ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".gif": "image/gif",
+  ".webp": "image/webp",
   ".ico": "image/x-icon",
+  ".woff": "font/woff",
   ".woff2": "font/woff2",
+  ".ttf": "font/ttf",
+  ".json": "application/json",
 };
 
 // Import the TanStack SSR fetch handler
@@ -22,11 +29,22 @@ const ssrFetch =
 
 const server = createServer(async (req, res) => {
   try {
-    // Build full URL for SSR handler
+    const urlPath = (req.url || "/").split("?")[0];
+
+    // --- Serve static assets FIRST (before SSR) ---
+    if (req.method === "GET") {
+      const staticFile = serveStatic(urlPath);
+      if (staticFile) {
+        res.writeHead(200, staticFile.headers);
+        res.end(staticFile.body);
+        return;
+      }
+    }
+
+    // --- SSR fallback ---
     const host = req.headers.host || "localhost";
     const url = `http://${host}${req.url}`;
 
-    // First try SSR handler
     const body =
       req.method !== "GET" && req.method !== "HEAD"
         ? await readBody(req)
@@ -40,17 +58,6 @@ const server = createServer(async (req, res) => {
 
     const webRes = await ssrFetch(webReq);
 
-    // If SSR returned 404 for a GET, try serving static file
-    if (webRes.status === 404 && req.method === "GET") {
-      const staticFile = serveStatic(req.url);
-      if (staticFile) {
-        res.writeHead(200, staticFile.headers);
-        res.end(staticFile.body);
-        return;
-      }
-    }
-
-    // Forward SSR response
     const headers = {};
     webRes.headers.forEach((v, k) => (headers[k] = v));
     res.writeHead(webRes.status, headers);
@@ -68,23 +75,44 @@ const server = createServer(async (req, res) => {
   }
 });
 
-function serveStatic(pathname) {
-  // Remove query string
-  const cleanPath = pathname.split("?")[0];
-  const filePath = join(CLIENT_DIR, cleanPath);
+function serveStatic(urlPath) {
+  // Try multiple possible locations for the file
+  const candidates = [
+    join(CLIENT_DIR, urlPath), // e.g. dist/client/assets/foo.js
+    join(CLIENT_DIR, "_build", urlPath), // e.g. dist/client/_build/assets/foo.js
+  ];
 
-  if (!existsSync(filePath)) return null;
+  for (const filePath of candidates) {
+    // Security: prevent path traversal
+    const resolved = filePath.replace(/\\/g, "/");
+    const clientRoot = CLIENT_DIR.replace(/\\/g, "/");
+    if (!resolved.startsWith(clientRoot)) continue;
 
-  const ext = extname(filePath).toLowerCase();
-  const contentType = MIME[ext] || "application/octet-stream";
+    if (!existsSync(filePath)) continue;
 
-  return {
-    body: readFileSync(filePath),
-    headers: {
-      "Content-Type": contentType,
-      "Cache-Control": "public, max-age=31536000, immutable",
-    },
-  };
+    try {
+      const stat = statSync(filePath);
+      if (!stat.isFile()) continue;
+
+      const ext = extname(filePath).toLowerCase();
+      const contentType = MIME[ext] || "application/octet-stream";
+
+      return {
+        body: readFileSync(filePath),
+        headers: {
+          "Content-Type": contentType,
+          "Cache-Control":
+            ext === ".html"
+              ? "no-cache"
+              : "public, max-age=31536000, immutable",
+        },
+      };
+    } catch {
+      continue;
+    }
+  }
+
+  return null;
 }
 
 function readBody(req) {
