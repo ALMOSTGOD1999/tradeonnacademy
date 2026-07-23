@@ -316,6 +316,7 @@ function CreateModal({
   const [ifsc, setIfsc] = useState("");
   const [amount, setAmount] = useState("");
   const [returnPct, setReturnPct] = useState("");
+  const [investorTrdId, setInvestorTrdId] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
   const handle = async (e: React.FormEvent) => {
@@ -334,6 +335,7 @@ function CreateModal({
           ifsc,
           amount: parseFloat(amount),
           monthlyReturnPct: parseFloat(returnPct),
+          investorTrdId: investorTrdId.trim() || undefined,
         },
       });
       toast.success(
@@ -397,6 +399,12 @@ function CreateModal({
               placeholder="10"
             />
           </div>
+          <Field
+            label="Investor TRD ID (optional)"
+            value={investorTrdId}
+            onChange={(v) => setInvestorTrdId(v.toUpperCase())}
+            placeholder="Leave blank for external person"
+          />
           <button
             type="submit"
             disabled={submitting}

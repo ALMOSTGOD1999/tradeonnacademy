@@ -50,7 +50,11 @@ export const saveRewardShares = createServerFn({ method: "POST" })
       .single();
 
     if (!inv) throw new Error("Investment not found");
-    if (inv.admin_id !== callerId && inv.approved_by !== callerId) {
+    if (
+      inv.admin_id !== callerId &&
+      inv.approved_by !== callerId &&
+      inv.created_by !== callerId
+    ) {
       throw new Error("Not authorized");
     }
 

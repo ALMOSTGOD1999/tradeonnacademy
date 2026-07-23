@@ -27,8 +27,8 @@ export const listInvestments = createServerFn({ method: "GET" })
     if (caller.role === "super_admin") {
       // super admin sees all
     } else if (caller.role === "admin") {
-      // admin sees their own investments
-      query = query.eq("admin_id", callerId);
+      // admin sees investments they manage OR created
+      query = query.or(`admin_id.eq.${callerId},created_by.eq.${callerId}`);
     } else {
       // user sees investments they created OR are the investor of
       query = query.or(`investor_id.eq.${callerId},created_by.eq.${callerId}`);
@@ -58,7 +58,7 @@ export const createInvestment = createServerFn({ method: "POST" })
       ifsc: string;
       amount: number;
       monthlyReturnPct: number;
-      investorId?: string; // if different from caller
+      investorTrdId?: string; // optional — existing user TRD ID
     }) => d,
   )
   .handler(async ({ data }) => {
@@ -72,7 +72,7 @@ export const createInvestment = createServerFn({ method: "POST" })
       ifsc,
       amount,
       monthlyReturnPct,
-      investorId,
+      investorTrdId,
     } = data;
     const supabase = createServerSupabase() as SupabaseClient;
 
@@ -84,36 +84,34 @@ export const createInvestment = createServerFn({ method: "POST" })
 
     if (!caller) throw new Error("User not found.");
 
-    // If investorId provided and different from caller, verify the investor exists
-    let effectiveInvestorId = callerId;
-    if (investorId && investorId !== callerId) {
+    // Resolve investor_id from optional TRD ID (null = external person)
+    let resolvedInvestorId: string | null = null;
+    if (investorTrdId) {
       const { data: investor } = await supabase
         .from("profiles")
-        .select("id, parent_user_id")
-        .eq("id", investorId)
-        .single();
-      if (investor) effectiveInvestorId = investorId;
+        .select("id")
+        .eq("user_id", investorTrdId.toUpperCase())
+        .maybeSingle();
+      if (investor) resolvedInvestorId = investor.id;
     }
 
-    // Find admin: if caller is admin, they manage themselves; if user, find parent admin
-    let adminId = effectiveInvestorId;
-    if (caller.role === "user" || effectiveInvestorId !== callerId) {
-      // Find the admin by following parent_user_id chain
+    // Determine admin_id: admin/super_admin manage their own; users report to parent admin
+    let adminId = callerId;
+    if (caller.role === "user") {
       const { data: parent } = await supabase
         .from("profiles")
         .select("id, role, parent_user_id")
         .eq("user_id", caller.parent_user_id)
-        .single();
+        .maybeSingle();
 
       if (parent && parent.role === "admin") {
         adminId = parent.id;
-      } else if (parent) {
-        // go one level up to find admin
+      } else if (parent?.parent_user_id) {
         const { data: grandParent } = await supabase
           .from("profiles")
           .select("id")
           .eq("user_id", parent.parent_user_id)
-          .single();
+          .maybeSingle();
         if (grandParent) adminId = grandParent.id;
       }
     }
@@ -126,7 +124,7 @@ export const createInvestment = createServerFn({ method: "POST" })
     const { data: investment, error } = await supabase
       .from("investments")
       .insert({
-        investor_id: effectiveInvestorId,
+        investor_id: resolvedInvestorId,
         created_by: callerId,
         admin_id: adminId,
         name,
@@ -183,8 +181,14 @@ export const updateInvestment = createServerFn({ method: "POST" })
       .single();
 
     if (!inv) throw new Error("Investment not found.");
-    if (inv.admin_id !== callerId && inv.approved_by !== callerId) {
-      throw new Error("Only the managing admin or super admin can edit.");
+    if (
+      inv.admin_id !== callerId &&
+      inv.approved_by !== callerId &&
+      inv.created_by !== callerId
+    ) {
+      throw new Error(
+        "Only the managing admin, creator, or super admin can edit.",
+      );
     }
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
