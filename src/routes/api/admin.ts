@@ -53,6 +53,37 @@ export const listUsers = createServerFn({ method: "GET" })
   });
 
 // ============================================================
+// logActivity — record admin action
+// ============================================================
+
+async function logActivity(
+  supabase: SupabaseClient,
+  data: {
+    actorId: string;
+    actorRole: string;
+    action: string;
+    targetType: string;
+    targetId?: string;
+    targetName?: string;
+    details?: string;
+  },
+) {
+  try {
+    await supabase.from("activity_logs").insert({
+      actor_id: data.actorId,
+      actor_role: data.actorRole,
+      action: data.action,
+      target_type: data.targetType,
+      target_id: data.targetId || null,
+      target_name: data.targetName || null,
+      details: data.details || null,
+    });
+  } catch {
+    // silently fail — logging should not break business logic
+  }
+}
+
+// ============================================================
 // updateUserRole
 // ============================================================
 
