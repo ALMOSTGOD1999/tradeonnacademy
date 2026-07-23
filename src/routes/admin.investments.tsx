@@ -9,6 +9,7 @@ import {
   rejectInvestment,
   getInvestmentDetail,
 } from "@/routes/api/investments";
+import { uploadPaymentProof } from "@/routes/api/upload";
 import { getRewardShares, saveRewardShares } from "@/routes/api/commissions";
 import type { Investment } from "@/lib/supabase/types";
 import { searchUsers } from "@/routes/api/admin";
@@ -318,6 +319,11 @@ function CreateModal({
   const [amount, setAmount] = useState("");
   const [returnPct, setReturnPct] = useState("");
   const [investorTrdId, setInvestorTrdId] = useState("");
+  const [paymentProofFile, setPaymentProofFile] = useState<File | null>(null);
+  const [paymentProofPreview, setPaymentProofPreview] = useState<string | null>(
+    null,
+  );
+  const [uploading, setUploading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
   const handle = async (e: React.FormEvent) => {
@@ -325,7 +331,7 @@ function CreateModal({
     if (!profile?.id) return;
     setSubmitting(true);
     try {
-      await createInvestment({
+      const investment = await createInvestment({
         data: {
           callerId: profile.id,
           name,
@@ -339,6 +345,34 @@ function CreateModal({
           investorTrdId: investorTrdId.trim() || undefined,
         },
       });
+
+      // Upload payment proof if provided
+      if (paymentProofFile && investment?.id) {
+        setUploading(true);
+        const reader = new FileReader();
+        reader.onload = async () => {
+          try {
+            await uploadPaymentProof({
+              data: {
+                callerId: profile.id,
+                investmentId: investment.id,
+                fileBase64: reader.result as string,
+                fileName: paymentProofFile.name,
+                fileType: paymentProofFile.type,
+              },
+            });
+          } catch (uploadErr) {
+            console.error("Payment proof upload failed:", uploadErr);
+            toast.warning(
+              "Investment created, but payment proof upload failed.",
+            );
+          } finally {
+            setUploading(false);
+          }
+        };
+        reader.readAsDataURL(paymentProofFile);
+      }
+
       toast.success(
         isSuperAdmin
           ? "Investment created! You can approve it now."
@@ -406,16 +440,59 @@ function CreateModal({
             onChange={(v) => setInvestorTrdId(v.toUpperCase())}
             placeholder="Leave blank for external person"
           />
+          <div>
+            <label className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-1 block">
+              Payment Screenshot
+            </label>
+            <div className="relative">
+              <input
+                type="file"
+                accept="image/*"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (file) {
+                    setPaymentProofFile(file);
+                    const reader = new FileReader();
+                    reader.onload = () =>
+                      setPaymentProofPreview(reader.result as string);
+                    reader.readAsDataURL(file);
+                  }
+                }}
+                className="w-full px-4 py-3 rounded-xl bg-muted border border-border focus:border-primary focus:outline-none text-sm file:mr-4 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-primary/10 file:text-primary hover:file:bg-primary/20"
+              />
+            </div>
+            {paymentProofPreview && (
+              <div className="mt-2">
+                <img
+                  src={paymentProofPreview}
+                  alt="Payment proof preview"
+                  className="w-full max-h-40 object-contain rounded-lg border border-border"
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPaymentProofFile(null);
+                    setPaymentProofPreview(null);
+                  }}
+                  className="text-xs text-destructive mt-1 hover:underline"
+                >
+                  Remove
+                </button>
+              </div>
+            )}
+          </div>
           <button
             type="submit"
-            disabled={submitting}
+            disabled={submitting || uploading}
             className="w-full py-3 rounded-xl bg-primary text-primary-foreground font-semibold shadow-glow disabled:opacity-50"
           >
-            {submitting
-              ? "Creating..."
-              : isSuperAdmin
-                ? "Create & Approve"
-                : "Submit for review"}
+            {uploading
+              ? "Uploading proof..."
+              : submitting
+                ? "Creating..."
+                : isSuperAdmin
+                  ? "Create & Approve"
+                  : "Submit for review"}
           </button>
         </form>
       </div>
@@ -479,6 +556,10 @@ function DetailModal({
     rewardPct: String(inv.reward_pct || ""),
   });
   const [saving, setSaving] = useState(false);
+  const [paymentProofFile, setPaymentProofFile] = useState<File | null>(null);
+  const [paymentProofPreview, setPaymentProofPreview] = useState<string | null>(
+    null,
+  );
   const [rewardShares, setRewardShares] = useState<
     { id?: string; user_id?: string | null; name: string; percentage: number }[]
   >([]);
@@ -529,6 +610,41 @@ function DetailModal({
   const handleSave = async () => {
     setSaving(true);
     try {
+      // Upload payment proof first if a new file is selected
+      if (paymentProofFile) {
+        const reader = new FileReader();
+        const proofUrl = await new Promise<string>((resolve, reject) => {
+          reader.onload = async () => {
+            try {
+              const result = await uploadPaymentProof({
+                data: {
+                  callerId: profile!.id,
+                  investmentId: inv.id,
+                  fileBase64: reader.result as string,
+                  fileName: paymentProofFile.name,
+                  fileType: paymentProofFile.type,
+                },
+              });
+              resolve(result.url);
+            } catch (err) {
+              reject(err);
+            }
+          };
+          reader.onerror = () => reject(new Error("Failed to read file"));
+          reader.readAsDataURL(paymentProofFile);
+        });
+        // Update investment with the new payment proof URL
+        await updateInvestment({
+          data: {
+            callerId: profile!.id,
+            investmentId: inv.id,
+            updates: {
+              paymentProofUrl: proofUrl,
+            },
+          },
+        });
+      }
+
       await updateInvestment({
         data: {
           callerId: profile!.id,
@@ -559,6 +675,8 @@ function DetailModal({
         });
       }
       setEditing(false);
+      setPaymentProofFile(null);
+      setPaymentProofPreview(null);
       onRefresh();
       // reopen detail
       const d = await getInvestmentDetail({ data: { investmentId: inv.id } });
@@ -769,6 +887,57 @@ function DetailModal({
                 </div>
               </>
             )}
+            <div className="border-t border-border pt-4">
+              <label className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-2 block">
+                Payment Screenshot
+              </label>
+              {inv.payment_proof_url && !paymentProofFile && (
+                <div className="mb-2">
+                  <img
+                    src={inv.payment_proof_url}
+                    alt="Current payment proof"
+                    className="w-full max-h-40 object-contain rounded-lg border border-border"
+                  />
+                  <p className="text-[10px] text-muted-foreground">
+                    Current proof
+                  </p>
+                </div>
+              )}
+              <input
+                type="file"
+                accept="image/*"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (file) {
+                    setPaymentProofFile(file);
+                    const reader = new FileReader();
+                    reader.onload = () =>
+                      setPaymentProofPreview(reader.result as string);
+                    reader.readAsDataURL(file);
+                  }
+                }}
+                className="w-full px-4 py-3 rounded-xl bg-muted border border-border focus:border-primary focus:outline-none text-sm file:mr-4 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-primary/10 file:text-primary hover:file:bg-primary/20"
+              />
+              {paymentProofPreview && (
+                <div className="mt-2">
+                  <img
+                    src={paymentProofPreview}
+                    alt="New payment proof preview"
+                    className="w-full max-h-40 object-contain rounded-lg border border-border"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPaymentProofFile(null);
+                      setPaymentProofPreview(null);
+                    }}
+                    className="text-xs text-destructive mt-1 hover:underline"
+                  >
+                    Remove
+                  </button>
+                </div>
+              )}
+            </div>
             <button
               onClick={handleSave}
               disabled={saving}
@@ -801,6 +970,28 @@ function DetailModal({
             <Row label="Status" value={inv.status?.replace("_", " ")} />
             <Row label="Start date" value={inv.start_date || "—"} />
             <Row label="End date" value={inv.end_date || "—"} />
+
+            {inv.payment_proof_url && (
+              <>
+                <hr className="border-border my-3" />
+                <p className="font-bold text-primary">Payment Screenshot</p>
+                <a
+                  href={inv.payment_proof_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="block"
+                >
+                  <img
+                    src={inv.payment_proof_url}
+                    alt="Payment proof"
+                    className="w-full max-h-60 object-contain rounded-lg border border-border hover:border-primary/50 transition-colors"
+                  />
+                </a>
+                <p className="text-[10px] text-muted-foreground">
+                  Click image to open full size
+                </p>
+              </>
+            )}
 
             {inv.status === "active" && inv.dailyIncome != null && (
               <>

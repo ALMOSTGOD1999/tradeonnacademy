@@ -135,6 +135,7 @@ CREATE TABLE IF NOT EXISTS public.investments (
   amount            NUMERIC NOT NULL,
   monthly_return_pct NUMERIC NOT NULL,
   reward_pct        NUMERIC,
+  payment_proof_url TEXT,
   status            TEXT DEFAULT 'pending_admin'
     CHECK (status IN ('pending_admin','pending_super','active','completed','rejected')),
   approved_by       UUID REFERENCES public.profiles(id) ON DELETE SET NULL,

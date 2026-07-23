@@ -36,6 +36,7 @@ export interface Investment {
   amount: number;
   monthly_return_pct: number; // e.g. 10 = 10%
   reward_pct: number | null; // set by admin
+  payment_proof_url: string | null;
   status: InvestmentStatus;
   approved_by: string | null;
   approved_at: string | null;
@@ -130,6 +131,7 @@ export interface Database {
           amount: number;
           monthly_return_pct: number;
           reward_pct?: number | null;
+          payment_proof_url?: string | null;
           status?: InvestmentStatus;
           approved_by?: string | null;
           approved_at?: string | null;
@@ -149,6 +151,7 @@ export interface Database {
           amount?: number;
           monthly_return_pct?: number;
           reward_pct?: number | null;
+          payment_proof_url?: string | null;
           status?: InvestmentStatus;
           approved_by?: string | null;
           approved_at?: string | null;

@@ -59,6 +59,7 @@ export const createInvestment = createServerFn({ method: "POST" })
       amount: number;
       monthlyReturnPct: number;
       investorTrdId?: string; // optional — existing user TRD ID
+      paymentProofUrl?: string; // optional — payment screenshot URL
     }) => d,
   )
   .handler(async ({ data }) => {
@@ -73,6 +74,7 @@ export const createInvestment = createServerFn({ method: "POST" })
       amount,
       monthlyReturnPct,
       investorTrdId,
+      paymentProofUrl,
     } = data;
     const supabase = createServerSupabase() as SupabaseClient;
 
@@ -135,6 +137,7 @@ export const createInvestment = createServerFn({ method: "POST" })
         ifsc,
         amount,
         monthly_return_pct: monthlyReturnPct,
+        payment_proof_url: paymentProofUrl || null,
         status: isSuperAdmin ? "pending_super" : "pending_admin",
         remaining: totalReturn,
         total_paid: 0,
@@ -166,6 +169,7 @@ export const updateInvestment = createServerFn({ method: "POST" })
         amount?: number;
         monthlyReturnPct?: number;
         rewardPct?: number;
+        paymentProofUrl?: string;
         submitToSuper?: boolean;
       };
     }) => d,
@@ -214,6 +218,8 @@ export const updateInvestment = createServerFn({ method: "POST" })
       patch.remaining = mr * (15 - inv.months_paid);
     }
     if (updates.rewardPct !== undefined) patch.reward_pct = updates.rewardPct;
+    if (updates.paymentProofUrl !== undefined)
+      patch.payment_proof_url = updates.paymentProofUrl;
     if (updates.submitToSuper) {
       patch.status = "pending_super";
     }
