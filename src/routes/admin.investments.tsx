@@ -11,6 +11,7 @@ import {
 } from "@/routes/api/investments";
 import { getRewardShares, saveRewardShares } from "@/routes/api/commissions";
 import type { Investment } from "@/lib/supabase/types";
+import { searchUsers } from "@/routes/api/admin";
 import { Landmark, Plus, X, Check, Ban, Eye, Pencil } from "lucide-react";
 import { toast } from "sonner";
 
@@ -483,6 +484,17 @@ function DetailModal({
   >([]);
   const [newShareName, setNewShareName] = useState("");
   const [newSharePct, setNewSharePct] = useState("");
+  const [newShareUserId, setNewShareUserId] = useState<string | null>(null);
+  const [searchResults, setSearchResults] = useState<
+    {
+      id: string;
+      display_name: string | null;
+      user_id: string;
+      email: string;
+      role: string;
+    }[]
+  >([]);
+  const [showSuggestions, setShowSuggestions] = useState(false);
 
   // Load reward shares when opening edit
   useEffect(() => {
@@ -490,6 +502,29 @@ function DetailModal({
       getRewardShares({ data: { investmentId: inv.id } }).then(setRewardShares);
     }
   }, [editing, inv.id]);
+
+  // Debounced user search for commission distribution
+  useEffect(() => {
+    if (!editing || !newShareName.trim() || newShareName.trim().length < 2) {
+      setSearchResults([]);
+      setShowSuggestions(false);
+      return;
+    }
+    const timer = setTimeout(() => {
+      searchUsers({
+        data: { callerId: profile!.id, query: newShareName.trim() },
+      })
+        .then((results) => {
+          setSearchResults(results);
+          setShowSuggestions(results.length > 0);
+        })
+        .catch(() => {
+          setSearchResults([]);
+          setShowSuggestions(false);
+        });
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [newShareName, editing, profile]);
 
   const handleSave = async () => {
     setSaving(true);
@@ -651,14 +686,46 @@ function DetailModal({
                     </div>
                   ))}
 
-                  <div className="flex gap-2 mt-3">
-                    <input
-                      type="text"
-                      placeholder="Name or TRD ID"
-                      value={newShareName}
-                      onChange={(e) => setNewShareName(e.target.value)}
-                      className="flex-1 px-3 py-2 rounded-lg bg-muted border border-border focus:border-primary focus:outline-none text-xs"
-                    />
+                  <div className="flex gap-2 mt-3 relative">
+                    <div className="flex-1 relative">
+                      <input
+                        type="text"
+                        placeholder="Name or TRD ID"
+                        value={newShareName}
+                        onChange={(e) => {
+                          setNewShareName(e.target.value);
+                          setNewShareUserId(null);
+                          setShowSuggestions(true);
+                        }}
+                        onFocus={() =>
+                          searchResults.length > 0 && setShowSuggestions(true)
+                        }
+                        className="w-full px-3 py-2 rounded-lg bg-muted border border-border focus:border-primary focus:outline-none text-xs"
+                      />
+                      {showSuggestions && searchResults.length > 0 && (
+                        <div className="absolute z-10 left-0 right-0 mt-1 max-h-40 overflow-y-auto rounded-lg border border-border bg-card shadow-lg">
+                          {searchResults.map((u) => (
+                            <button
+                              key={u.id}
+                              type="button"
+                              onClick={() => {
+                                setNewShareName(u.display_name || u.user_id);
+                                setNewShareUserId(u.user_id);
+                                setShowSuggestions(false);
+                              }}
+                              className="w-full text-left px-3 py-2 text-xs hover:bg-muted flex items-center justify-between"
+                            >
+                              <span className="truncate">
+                                {u.display_name || "Unnamed"}
+                              </span>
+                              <span className="font-mono text-[10px] text-primary ml-2 shrink-0">
+                                {u.user_id}
+                              </span>
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
                     <input
                       type="number"
                       placeholder="%"
@@ -670,18 +737,23 @@ function DetailModal({
                       type="button"
                       onClick={() => {
                         if (!newShareName || !newSharePct) return;
+                        const resolvedUserId =
+                          newShareUserId ??
+                          (newShareName.startsWith("TRD")
+                            ? newShareName.toUpperCase()
+                            : null);
                         setRewardShares([
                           ...rewardShares,
                           {
-                            user_id: newShareName.startsWith("TRD")
-                              ? newShareName.toUpperCase()
-                              : null,
+                            user_id: resolvedUserId,
                             name: newShareName,
                             percentage: parseFloat(newSharePct),
                           },
                         ]);
                         setNewShareName("");
                         setNewSharePct("");
+                        setNewShareUserId(null);
+                        setShowSuggestions(false);
                       }}
                       className="px-3 py-2 rounded-lg bg-primary/10 text-primary text-xs font-semibold hover:bg-primary/20"
                     >

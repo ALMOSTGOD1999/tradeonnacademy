@@ -416,6 +416,43 @@ export const lookupTrdId = createServerFn({ method: "GET" })
   });
 
 // ============================================================
+// searchUsers — search profiles by name or TRD ID
+// ============================================================
+
+export const searchUsers = createServerFn({ method: "GET" })
+  .validator((data: { callerId: string; query: string }) => data)
+  .handler(async ({ data }) => {
+    const { callerId, query } = data;
+    const supabase = createServerSupabase() as SupabaseClient;
+
+    const caller = await getProfile(supabase, callerId);
+    if (!caller || (caller.role !== "super_admin" && caller.role !== "admin")) {
+      throw new Error("Only admins can search users.");
+    }
+
+    const cleanQuery = query.trim();
+    if (!cleanQuery) return [];
+
+    const isTrd = cleanQuery.toUpperCase().startsWith("TRD");
+
+    let dbQuery = supabase
+      .from("profiles")
+      .select("id, display_name, user_id, email, role")
+      .limit(8);
+
+    if (isTrd) {
+      dbQuery = dbQuery.ilike("user_id", `${cleanQuery}%`);
+    } else {
+      dbQuery = dbQuery.ilike("display_name", `%${cleanQuery}%`);
+    }
+
+    const { data: results, error } = await dbQuery;
+
+    if (error) throw new Error(`Failed to search: ${error.message}`);
+    return results ?? [];
+  });
+
+// ============================================================
 // deleteUser — super admin deletes user (master key: cryptoisascam)
 // ============================================================
 
