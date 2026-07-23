@@ -196,7 +196,8 @@ export function WelcomeAnimation({ onDone }: { onDone: () => void }) {
                 Welcome to
               </p>
               <h2 className="text-4xl md:text-5xl font-bold text-gradient-hero">
-                Tradeonn Academy
+                <span className="inline-block">Tradeonn</span>{" "}
+                <span className="inline-block">Academy</span>
               </h2>
             </motion.div>
           </div>
