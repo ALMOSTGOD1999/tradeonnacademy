@@ -11,8 +11,6 @@
     "install:all": "npm install && cd backend && npm install",
     "build": "vite build",
     "preview": "vite preview",
-    "deploy": "npm run build && wrangler deploy",
-    "cf-typegen": "wrangler types",
     "lint": "eslint ."
   },
   "dependencies": {
@@ -35,7 +33,6 @@
     "concurrently": "^9.0.0"
   },
   "devDependencies": {
-    "@cloudflare/vite-plugin": "^1.35.0",
     "@eslint/js": "^9.32.0",
     "@types/node": "^22.16.5",
     "@types/react": "^19.2.14",
@@ -47,7 +44,6 @@
     "globals": "^15.15.0",
     "typescript": "^5.8.3",
     "typescript-eslint": "^8.56.1",
-    "vite": "^7.3.1",
-    "wrangler": "^4.87.0"
+    "vite": "^7.3.1"
   }
 }

@@ -6,17 +6,24 @@ export function createServerSupabase() {
     import.meta.env.VITE_SUPABASE_URL ||
     "https://diawmbgurkfodnwanquu.supabase.co";
 
-  // Service role key from env or hardcoded fallback
+  // Service role key — required for server-side admin operations.
+  // Checks process.env (Node/Wrangler) and import.meta.env (Vite SSR/dev).
   const serviceRoleKey =
     (typeof process !== "undefined" &&
       process.env?.SUPABASE_SERVICE_ROLE_KEY) ||
+    (typeof import.meta.env !== "undefined" &&
+      import.meta.env.SUPABASE_SERVICE_ROLE_KEY) ||
     "";
 
-  const anonKey =
-    import.meta.env.VITE_SUPABASE_ANON_KEY ||
-    "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRpYXdtYmd1cmtmb2Rud2FucXV1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA4MjYzOTEsImV4cCI6MjA5NjQwMjM5MX0.aZ72aSSIVAUSV-S4dP4-WOoY2B6Bbg9fz4cVDY4Q6eE";
+  if (!serviceRoleKey) {
+    throw new Error(
+      "Missing SUPABASE_SERVICE_ROLE_KEY. " +
+        "Server admin operations require the Supabase service-role key. " +
+        "Add SUPABASE_SERVICE_ROLE_KEY to your .env file (local dev) or wrangler.jsonc vars (Cloudflare Workers).",
+    );
+  }
 
-  return createServerClient<Database>(supabaseUrl, serviceRoleKey || anonKey, {
+  return createServerClient<Database>(supabaseUrl, serviceRoleKey, {
     cookies: {
       getAll() {
         return [];
