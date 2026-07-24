@@ -72,7 +72,7 @@ function LoginPage() {
         if (result.role === "super_admin" || result.role === "admin") {
           navigate({ to: "/admin" });
         } else {
-          navigate({ to: "/" });
+          navigate({ to: "/dashboard" });
         }
       } else {
         const result = await signUp(
