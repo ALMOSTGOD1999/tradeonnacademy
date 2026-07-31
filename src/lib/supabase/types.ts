@@ -75,6 +75,20 @@ export interface RewardShare {
   created_at: string;
 }
 
+export interface Booking {
+  id: string;
+  full_name: string;
+  email: string;
+  phone: string | null;
+  service_type: string;
+  preferred_date: string | null;
+  preferred_time: string | null;
+  message: string | null;
+  status: "pending" | "confirmed" | "completed" | "cancelled";
+  created_at: string;
+  updated_at: string;
+}
+
 export interface Database {
   public: {
     Tables: {
@@ -197,6 +211,32 @@ export interface Database {
           user_id?: string | null;
           name?: string;
           percentage?: number;
+        };
+        Relationships: [];
+      };
+      bookings: {
+        Row: Booking;
+        Insert: {
+          id?: string;
+          full_name: string;
+          email: string;
+          phone?: string | null;
+          service_type?: string;
+          preferred_date?: string | null;
+          preferred_time?: string | null;
+          message?: string | null;
+          status?: string;
+        };
+        Update: {
+          full_name?: string;
+          email?: string;
+          phone?: string | null;
+          service_type?: string;
+          preferred_date?: string | null;
+          preferred_time?: string | null;
+          message?: string | null;
+          status?: string;
+          updated_at?: string;
         };
         Relationships: [];
       };

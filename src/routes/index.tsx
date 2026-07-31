@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { motion } from "motion/react";
+import { motion, AnimatePresence } from "motion/react";
 import { useState } from "react";
 import { WelcomeAnimation } from "@/components/WelcomeAnimation";
 import { BrandDestructure } from "@/components/BrandDestructure";
@@ -11,7 +11,11 @@ import {
   Zap,
   Shield,
   ArrowRight,
+  Menu,
+  X,
 } from "lucide-react";
+import { toast } from "sonner";
+import { createBooking } from "@/routes/api/bookings";
 
 export const Route = createFileRoute("/")({
   component: Landing,
@@ -19,6 +23,15 @@ export const Route = createFileRoute("/")({
 
 function Landing() {
   const [welcomed, setWelcomed] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [bookingName, setBookingName] = useState("");
+  const [bookingEmail, setBookingEmail] = useState("");
+  const [bookingPhone, setBookingPhone] = useState("");
+  const [bookingService, setBookingService] = useState("consultation");
+  const [bookingDate, setBookingDate] = useState("");
+  const [bookingTime, setBookingTime] = useState("");
+  const [bookingMessage, setBookingMessage] = useState("");
+  const [bookingLoading, setBookingLoading] = useState(false);
 
   return (
     <div className="min-h-screen bg-background text-foreground overflow-x-hidden">
@@ -54,7 +67,7 @@ function Landing() {
               Pricing
             </a>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="hidden md:flex items-center gap-3">
             <ThemeToggle />
             <Link
               to="/login"
@@ -70,7 +83,51 @@ function Landing() {
               Sign up
             </Link>
           </div>
+          <button
+            className="md:hidden flex items-center justify-center w-10 h-10 rounded-lg hover:bg-muted transition-colors"
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+          >
+            {mobileMenuOpen ? (
+              <X className="w-5 h-5" />
+            ) : (
+              <Menu className="w-5 h-5" />
+            )}
+          </button>
         </div>
+
+        <AnimatePresence>
+          {mobileMenuOpen && (
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: "auto" }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.2 }}
+              className="md:hidden border-t border-border overflow-hidden"
+            >
+              <div className="px-6 py-4 space-y-4">
+                <div className="flex items-center justify-between">
+                  <span className="text-sm text-muted-foreground">Theme</span>
+                  <ThemeToggle />
+                </div>
+                <Link
+                  to="/login"
+                  className="block text-sm font-medium hover:text-primary transition-colors"
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  Log in
+                </Link>
+                <Link
+                  to="/login"
+                  search={{ mode: "signup" }}
+                  className="block text-sm font-semibold px-4 py-2 rounded-lg bg-primary text-primary-foreground shadow-glow text-center hover:scale-105 transition-transform"
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  Sign up
+                </Link>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </motion.nav>
 
       {/* HERO */}
@@ -232,6 +289,175 @@ function Landing() {
               </motion.div>
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* BOOKING */}
+      <section id="booking" className="relative py-24">
+        <div className="max-w-4xl mx-auto px-6">
+          <div className="text-center mb-12">
+            <p className="font-mono text-xs uppercase tracking-[0.4em] text-primary mb-3">
+              Get started
+            </p>
+            <h2 className="text-2xl sm:text-4xl md:text-5xl font-bold">
+              Book a Free Consultation
+            </h2>
+            <p className="mt-4 text-muted-foreground max-w-xl mx-auto">
+              Not sure where to start? Book a free session with our team and get
+              personalized guidance on your trading journey.
+            </p>
+          </div>
+
+          <motion.form
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5 }}
+            className="rounded-2xl border border-border bg-card p-8 space-y-6"
+            onSubmit={async (e) => {
+              e.preventDefault();
+              if (!bookingName.trim() || !bookingEmail.trim()) {
+                toast.error("Please fill in your name and email.");
+                return;
+              }
+              setBookingLoading(true);
+              try {
+                await createBooking({
+                  data: {
+                    fullName: bookingName.trim(),
+                    email: bookingEmail.trim(),
+                    phone: bookingPhone.trim() || undefined,
+                    serviceType: bookingService,
+                    preferredDate: bookingDate || undefined,
+                    preferredTime: bookingTime.trim() || undefined,
+                    message: bookingMessage.trim() || undefined,
+                  },
+                });
+                toast.success(
+                  "Booking submitted! We'll get back to you shortly.",
+                );
+                setBookingName("");
+                setBookingEmail("");
+                setBookingPhone("");
+                setBookingService("consultation");
+                setBookingDate("");
+                setBookingTime("");
+                setBookingMessage("");
+              } catch (err) {
+                toast.error(
+                  err instanceof Error ? err.message : "Something went wrong.",
+                );
+              } finally {
+                setBookingLoading(false);
+              }
+            }}
+          >
+            <div className="grid sm:grid-cols-2 gap-6">
+              <div>
+                <label className="block text-sm font-medium mb-2">
+                  Full Name <span className="text-destructive">*</span>
+                </label>
+                <input
+                  type="text"
+                  value={bookingName}
+                  onChange={(e) => setBookingName(e.target.value)}
+                  required
+                  placeholder="John Doe"
+                  className="w-full px-4 py-3 rounded-xl bg-muted border border-border text-sm focus:border-primary focus:outline-none transition-colors"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium mb-2">
+                  Email <span className="text-destructive">*</span>
+                </label>
+                <input
+                  type="email"
+                  value={bookingEmail}
+                  onChange={(e) => setBookingEmail(e.target.value)}
+                  required
+                  placeholder="john@example.com"
+                  className="w-full px-4 py-3 rounded-xl bg-muted border border-border text-sm focus:border-primary focus:outline-none transition-colors"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium mb-2">Phone</label>
+                <input
+                  type="tel"
+                  value={bookingPhone}
+                  onChange={(e) => setBookingPhone(e.target.value)}
+                  placeholder="+91 98765 43210"
+                  className="w-full px-4 py-3 rounded-xl bg-muted border border-border text-sm focus:border-primary focus:outline-none transition-colors"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium mb-2">
+                  Service Type
+                </label>
+                <select
+                  value={bookingService}
+                  onChange={(e) => setBookingService(e.target.value)}
+                  className="w-full px-4 py-3 rounded-xl bg-muted border border-border text-sm focus:border-primary focus:outline-none transition-colors"
+                >
+                  <option value="consultation">Free Consultation</option>
+                  <option value="trading_course">Trading Course</option>
+                  <option value="demat_account">Demat Account Opening</option>
+                  <option value="advisory">Advisory Services</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-sm font-medium mb-2">
+                  Preferred Date
+                </label>
+                <input
+                  type="date"
+                  value={bookingDate}
+                  onChange={(e) => setBookingDate(e.target.value)}
+                  className="w-full px-4 py-3 rounded-xl bg-muted border border-border text-sm focus:border-primary focus:outline-none transition-colors"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium mb-2">
+                  Preferred Time
+                </label>
+                <input
+                  type="text"
+                  value={bookingTime}
+                  onChange={(e) => setBookingTime(e.target.value)}
+                  placeholder="e.g. Morning, 10 AM"
+                  className="w-full px-4 py-3 rounded-xl bg-muted border border-border text-sm focus:border-primary focus:outline-none transition-colors"
+                />
+              </div>
+            </div>
+            <div>
+              <label className="block text-sm font-medium mb-2">Message</label>
+              <textarea
+                value={bookingMessage}
+                onChange={(e) => setBookingMessage(e.target.value)}
+                rows={4}
+                placeholder="Tell us about your trading experience or what you'd like help with..."
+                className="w-full px-4 py-3 rounded-xl bg-muted border border-border text-sm focus:border-primary focus:outline-none transition-colors resize-none"
+              />
+            </div>
+            <div className="flex justify-end">
+              <button
+                type="submit"
+                disabled={bookingLoading}
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-primary text-primary-foreground font-semibold shadow-glow hover:shadow-magenta hover:scale-105 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {bookingLoading ? (
+                  <>
+                    <div className="w-4 h-4 border-2 border-primary-foreground border-t-transparent rounded-full animate-spin" />
+                    Submitting...
+                  </>
+                ) : (
+                  <>
+                    Submit Booking
+                    <ArrowRight className="w-4 h-4" />
+                  </>
+                )}
+              </button>
+            </div>
+          </motion.form>
         </div>
       </section>
 

@@ -8,232 +8,252 @@
 // You should NOT make any changes in this file as it will be overwritten.
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
-import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
-import { Route as AdminRouteImport } from './routes/admin'
-import { Route as DashboardRouteImport } from './routes/dashboard'
-import { Route as GalleryRouteImport } from './routes/gallery'
-import { Route as LoginRouteImport } from './routes/login'
-import { Route as AdminIndexRouteImport } from './routes/admin.index'
-import { Route as AdminCommissionsRouteImport } from './routes/admin.commissions'
-import { Route as AdminDownlinesRouteImport } from './routes/admin.downlines'
-import { Route as AdminInvestmentsRouteImport } from './routes/admin.investments'
-import { Route as AdminUsersRouteImport } from './routes/admin.users'
+import { Route as rootRouteImport } from "./routes/__root";
+import { Route as IndexRouteImport } from "./routes/index";
+import { Route as AdminRouteImport } from "./routes/admin";
+import { Route as DashboardRouteImport } from "./routes/dashboard";
+import { Route as GalleryRouteImport } from "./routes/gallery";
+import { Route as LoginRouteImport } from "./routes/login";
+import { Route as AdminIndexRouteImport } from "./routes/admin.index";
+import { Route as AdminCommissionsRouteImport } from "./routes/admin.commissions";
+import { Route as AdminDownlinesRouteImport } from "./routes/admin.downlines";
+import { Route as AdminInvestmentsRouteImport } from "./routes/admin.investments";
+import { Route as AdminUsersRouteImport } from "./routes/admin.users";
+import { Route as AdminBookingsRouteImport } from "./routes/admin.bookings";
 
 const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+  id: "/",
+  path: "/",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const AdminRoute = AdminRouteImport.update({
-  id: '/admin',
-  path: '/admin',
+  id: "/admin",
+  path: "/admin",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const DashboardRoute = DashboardRouteImport.update({
-  id: '/dashboard',
-  path: '/dashboard',
+  id: "/dashboard",
+  path: "/dashboard",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const GalleryRoute = GalleryRouteImport.update({
-  id: '/gallery',
-  path: '/gallery',
+  id: "/gallery",
+  path: "/gallery",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const LoginRoute = LoginRouteImport.update({
-  id: '/login',
-  path: '/login',
+  id: "/login",
+  path: "/login",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const AdminIndexRoute = AdminIndexRouteImport.update({
-  id: '/',
-  path: '/',
+  id: "/",
+  path: "/",
   getParentRoute: () => AdminRoute,
-} as any)
+} as any);
 const AdminCommissionsRoute = AdminCommissionsRouteImport.update({
-  id: '/commissions',
-  path: '/commissions',
+  id: "/commissions",
+  path: "/commissions",
   getParentRoute: () => AdminRoute,
-} as any)
+} as any);
 const AdminDownlinesRoute = AdminDownlinesRouteImport.update({
-  id: '/downlines',
-  path: '/downlines',
+  id: "/downlines",
+  path: "/downlines",
   getParentRoute: () => AdminRoute,
-} as any)
+} as any);
 const AdminInvestmentsRoute = AdminInvestmentsRouteImport.update({
-  id: '/investments',
-  path: '/investments',
+  id: "/investments",
+  path: "/investments",
   getParentRoute: () => AdminRoute,
-} as any)
+} as any);
 const AdminUsersRoute = AdminUsersRouteImport.update({
-  id: '/users',
-  path: '/users',
+  id: "/users",
+  path: "/users",
   getParentRoute: () => AdminRoute,
-} as any)
+} as any);
+const AdminBookingsRoute = AdminBookingsRouteImport.update({
+  id: "/bookings",
+  path: "/bookings",
+  getParentRoute: () => AdminRoute,
+} as any);
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
-  '/admin': typeof AdminRouteWithChildren
-  '/dashboard': typeof DashboardRoute
-  '/gallery': typeof GalleryRoute
-  '/login': typeof LoginRoute
-  '/admin/commissions': typeof AdminCommissionsRoute
-  '/admin/downlines': typeof AdminDownlinesRoute
-  '/admin/investments': typeof AdminInvestmentsRoute
-  '/admin/users': typeof AdminUsersRoute
-  '/admin/': typeof AdminIndexRoute
+  "/": typeof IndexRoute;
+  "/admin": typeof AdminRouteWithChildren;
+  "/dashboard": typeof DashboardRoute;
+  "/gallery": typeof GalleryRoute;
+  "/login": typeof LoginRoute;
+  "/admin/commissions": typeof AdminCommissionsRoute;
+  "/admin/downlines": typeof AdminDownlinesRoute;
+  "/admin/investments": typeof AdminInvestmentsRoute;
+  "/admin/users": typeof AdminUsersRoute;
+  "/admin/bookings": typeof AdminBookingsRoute;
+  "/admin/": typeof AdminIndexRoute;
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
-  '/dashboard': typeof DashboardRoute
-  '/gallery': typeof GalleryRoute
-  '/login': typeof LoginRoute
-  '/admin/commissions': typeof AdminCommissionsRoute
-  '/admin/downlines': typeof AdminDownlinesRoute
-  '/admin/investments': typeof AdminInvestmentsRoute
-  '/admin/users': typeof AdminUsersRoute
-  '/admin': typeof AdminIndexRoute
+  "/": typeof IndexRoute;
+  "/dashboard": typeof DashboardRoute;
+  "/gallery": typeof GalleryRoute;
+  "/login": typeof LoginRoute;
+  "/admin/commissions": typeof AdminCommissionsRoute;
+  "/admin/downlines": typeof AdminDownlinesRoute;
+  "/admin/investments": typeof AdminInvestmentsRoute;
+  "/admin/users": typeof AdminUsersRoute;
+  "/admin/bookings": typeof AdminBookingsRoute;
+  "/admin": typeof AdminIndexRoute;
 }
 export interface FileRoutesById {
-  __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
-  '/admin': typeof AdminRouteWithChildren
-  '/dashboard': typeof DashboardRoute
-  '/gallery': typeof GalleryRoute
-  '/login': typeof LoginRoute
-  '/admin/commissions': typeof AdminCommissionsRoute
-  '/admin/downlines': typeof AdminDownlinesRoute
-  '/admin/investments': typeof AdminInvestmentsRoute
-  '/admin/users': typeof AdminUsersRoute
-  '/admin/': typeof AdminIndexRoute
+  __root__: typeof rootRouteImport;
+  "/": typeof IndexRoute;
+  "/admin": typeof AdminRouteWithChildren;
+  "/dashboard": typeof DashboardRoute;
+  "/gallery": typeof GalleryRoute;
+  "/login": typeof LoginRoute;
+  "/admin/commissions": typeof AdminCommissionsRoute;
+  "/admin/downlines": typeof AdminDownlinesRoute;
+  "/admin/investments": typeof AdminInvestmentsRoute;
+  "/admin/users": typeof AdminUsersRoute;
+  "/admin/bookings": typeof AdminBookingsRoute;
+  "/admin/": typeof AdminIndexRoute;
 }
 export interface FileRouteTypes {
-  fileRoutesByFullPath: FileRoutesByFullPath
+  fileRoutesByFullPath: FileRoutesByFullPath;
   fullPaths:
-    | '/'
-    | '/admin'
-    | '/dashboard'
-    | '/gallery'
-    | '/login'
-    | '/admin/commissions'
-    | '/admin/downlines'
-    | '/admin/investments'
-    | '/admin/users'
-    | '/admin/'
-  fileRoutesByTo: FileRoutesByTo
+    | "/"
+    | "/admin"
+    | "/dashboard"
+    | "/gallery"
+    | "/login"
+    | "/admin/commissions"
+    | "/admin/downlines"
+    | "/admin/investments"
+    | "/admin/users"
+    | "/admin/bookings"
+    | "/admin/";
+  fileRoutesByTo: FileRoutesByTo;
   to:
-    | '/'
-    | '/dashboard'
-    | '/gallery'
-    | '/login'
-    | '/admin/commissions'
-    | '/admin/downlines'
-    | '/admin/investments'
-    | '/admin/users'
-    | '/admin'
+    | "/"
+    | "/dashboard"
+    | "/gallery"
+    | "/login"
+    | "/admin/commissions"
+    | "/admin/downlines"
+    | "/admin/investments"
+    | "/admin/users"
+    | "/admin/bookings"
+    | "/admin";
   id:
-    | '__root__'
-    | '/'
-    | '/admin'
-    | '/dashboard'
-    | '/gallery'
-    | '/login'
-    | '/admin/commissions'
-    | '/admin/downlines'
-    | '/admin/investments'
-    | '/admin/users'
-    | '/admin/'
-  fileRoutesById: FileRoutesById
+    | "__root__"
+    | "/"
+    | "/admin"
+    | "/dashboard"
+    | "/gallery"
+    | "/login"
+    | "/admin/commissions"
+    | "/admin/downlines"
+    | "/admin/investments"
+    | "/admin/users"
+    | "/admin/bookings"
+    | "/admin/";
+  fileRoutesById: FileRoutesById;
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
-  AdminRoute: typeof AdminRouteWithChildren
-  DashboardRoute: typeof DashboardRoute
-  GalleryRoute: typeof GalleryRoute
-  LoginRoute: typeof LoginRoute
+  IndexRoute: typeof IndexRoute;
+  AdminRoute: typeof AdminRouteWithChildren;
+  DashboardRoute: typeof DashboardRoute;
+  GalleryRoute: typeof GalleryRoute;
+  LoginRoute: typeof LoginRoute;
 }
 
-declare module '@tanstack/react-router' {
+declare module "@tanstack/react-router" {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin': {
-      id: '/admin'
-      path: '/admin'
-      fullPath: '/admin'
-      preLoaderRoute: typeof AdminRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/dashboard': {
-      id: '/dashboard'
-      path: '/dashboard'
-      fullPath: '/dashboard'
-      preLoaderRoute: typeof DashboardRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/gallery': {
-      id: '/gallery'
-      path: '/gallery'
-      fullPath: '/gallery'
-      preLoaderRoute: typeof GalleryRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/login': {
-      id: '/login'
-      path: '/login'
-      fullPath: '/login'
-      preLoaderRoute: typeof LoginRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin/': {
-      id: '/admin/'
-      path: '/'
-      fullPath: '/admin/'
-      preLoaderRoute: typeof AdminIndexRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/commissions': {
-      id: '/admin/commissions'
-      path: '/commissions'
-      fullPath: '/admin/commissions'
-      preLoaderRoute: typeof AdminCommissionsRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/downlines': {
-      id: '/admin/downlines'
-      path: '/downlines'
-      fullPath: '/admin/downlines'
-      preLoaderRoute: typeof AdminDownlinesRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/investments': {
-      id: '/admin/investments'
-      path: '/investments'
-      fullPath: '/admin/investments'
-      preLoaderRoute: typeof AdminInvestmentsRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/users': {
-      id: '/admin/users'
-      path: '/users'
-      fullPath: '/admin/users'
-      preLoaderRoute: typeof AdminUsersRouteImport
-      parentRoute: typeof AdminRoute
-    }
+    "/": {
+      id: "/";
+      path: "/";
+      fullPath: "/";
+      preLoaderRoute: typeof IndexRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/admin": {
+      id: "/admin";
+      path: "/admin";
+      fullPath: "/admin";
+      preLoaderRoute: typeof AdminRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/dashboard": {
+      id: "/dashboard";
+      path: "/dashboard";
+      fullPath: "/dashboard";
+      preLoaderRoute: typeof DashboardRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/gallery": {
+      id: "/gallery";
+      path: "/gallery";
+      fullPath: "/gallery";
+      preLoaderRoute: typeof GalleryRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/login": {
+      id: "/login";
+      path: "/login";
+      fullPath: "/login";
+      preLoaderRoute: typeof LoginRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/admin/": {
+      id: "/admin/";
+      path: "/";
+      fullPath: "/admin/";
+      preLoaderRoute: typeof AdminIndexRouteImport;
+      parentRoute: typeof AdminRoute;
+    };
+    "/admin/commissions": {
+      id: "/admin/commissions";
+      path: "/commissions";
+      fullPath: "/admin/commissions";
+      preLoaderRoute: typeof AdminCommissionsRouteImport;
+      parentRoute: typeof AdminRoute;
+    };
+    "/admin/downlines": {
+      id: "/admin/downlines";
+      path: "/downlines";
+      fullPath: "/admin/downlines";
+      preLoaderRoute: typeof AdminDownlinesRouteImport;
+      parentRoute: typeof AdminRoute;
+    };
+    "/admin/investments": {
+      id: "/admin/investments";
+      path: "/investments";
+      fullPath: "/admin/investments";
+      preLoaderRoute: typeof AdminInvestmentsRouteImport;
+      parentRoute: typeof AdminRoute;
+    };
+    "/admin/users": {
+      id: "/admin/users";
+      path: "/users";
+      fullPath: "/admin/users";
+      preLoaderRoute: typeof AdminUsersRouteImport;
+      parentRoute: typeof AdminRoute;
+    };
+    "/admin/bookings": {
+      id: "/admin/bookings";
+      path: "/bookings";
+      fullPath: "/admin/bookings";
+      preLoaderRoute: typeof AdminBookingsRouteImport;
+      parentRoute: typeof AdminRoute;
+    };
   }
 }
 
 interface AdminRouteChildren {
-  AdminCommissionsRoute: typeof AdminCommissionsRoute
-  AdminDownlinesRoute: typeof AdminDownlinesRoute
-  AdminInvestmentsRoute: typeof AdminInvestmentsRoute
-  AdminUsersRoute: typeof AdminUsersRoute
-  AdminIndexRoute: typeof AdminIndexRoute
+  AdminCommissionsRoute: typeof AdminCommissionsRoute;
+  AdminDownlinesRoute: typeof AdminDownlinesRoute;
+  AdminInvestmentsRoute: typeof AdminInvestmentsRoute;
+  AdminUsersRoute: typeof AdminUsersRoute;
+  AdminBookingsRoute: typeof AdminBookingsRoute;
+  AdminIndexRoute: typeof AdminIndexRoute;
 }
 
 const AdminRouteChildren: AdminRouteChildren = {
@@ -241,10 +261,11 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminDownlinesRoute: AdminDownlinesRoute,
   AdminInvestmentsRoute: AdminInvestmentsRoute,
   AdminUsersRoute: AdminUsersRoute,
+  AdminBookingsRoute: AdminBookingsRoute,
   AdminIndexRoute: AdminIndexRoute,
-}
+};
 
-const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
+const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren);
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
@@ -252,16 +273,16 @@ const rootRouteChildren: RootRouteChildren = {
   DashboardRoute: DashboardRoute,
   GalleryRoute: GalleryRoute,
   LoginRoute: LoginRoute,
-}
+};
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
-  ._addFileTypes<FileRouteTypes>()
+  ._addFileTypes<FileRouteTypes>();
 
-import type { getRouter } from './router.tsx'
-import type { createStart } from '@tanstack/react-start'
-declare module '@tanstack/react-start' {
+import type { getRouter } from "./router.tsx";
+import type { createStart } from "@tanstack/react-start";
+declare module "@tanstack/react-start" {
   interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
+    ssr: true;
+    router: Awaited<ReturnType<typeof getRouter>>;
   }
 }
