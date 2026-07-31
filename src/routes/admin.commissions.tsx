@@ -13,15 +13,18 @@ export const Route = createFileRoute("/admin/commissions")({
 type Share = any;
 
 function CommissionsPage() {
-  const { profile } = useAuth();
-  const [investments, setInvestments] = useState<{ id: string; name: string; amount: number; status: string }[]>([]);
+  const { profile, realProfile } = useAuth();
+  const [investments, setInvestments] = useState<
+    { id: string; name: string; amount: number; status: string }[]
+  >([]);
   const [shares, setShares] = useState<Share[]>([]);
   const [loading, setLoading] = useState(true);
   const [filterInv, setFilterInv] = useState("all");
 
   const fetch = useCallback(() => {
-    if (!profile?.id) return;
-    getAdminCommissions({ data: { callerId: profile.id } })
+    const callerId = realProfile?.id ?? profile?.id;
+    if (!callerId) return;
+    getAdminCommissions({ data: { callerId } })
       .then(({ investments: invs, shares: shs }) => {
         setInvestments(invs);
         setShares(shs);
@@ -30,7 +33,7 @@ function CommissionsPage() {
         toast.error(err instanceof Error ? err.message : "Failed to load");
       })
       .finally(() => setLoading(false));
-  }, [profile?.id]);
+  }, [profile?.id, realProfile?.id]);
 
   useEffect(() => {
     fetch();
@@ -143,7 +146,9 @@ function CommissionsPage() {
                     <h3 className="font-bold">{inv?.name || "Investment"}</h3>
                     <p className="text-xs text-muted-foreground">
                       ₹{inv?.amount?.toLocaleString() || 0} ·{" "}
-                      <span className="uppercase">{inv?.status?.replace("_", " ")}</span>
+                      <span className="uppercase">
+                        {inv?.status?.replace("_", " ")}
+                      </span>
                     </p>
                   </div>
                   <div className="text-right">
@@ -179,13 +184,8 @@ function CommissionsPage() {
                     </thead>
                     <tbody>
                       {list.map((s) => (
-                        <tr
-                          key={s.id}
-                          className="border-b border-border/50"
-                        >
-                          <td className="py-2 px-3 font-medium">
-                            {s.name}
-                          </td>
+                        <tr key={s.id} className="border-b border-border/50">
+                          <td className="py-2 px-3 font-medium">{s.name}</td>
                           <td className="py-2 px-3 text-primary font-mono text-xs">
                             {s.percentage}%
                           </td>

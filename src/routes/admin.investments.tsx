@@ -21,7 +21,7 @@ export const Route = createFileRoute("/admin/investments")({
 });
 
 function InvestmentsPage() {
-  const { profile, isSuperAdmin, isAdmin } = useAuth();
+  const { profile, realProfile, isSuperAdmin, isAdmin } = useAuth();
   const [investments, setInvestments] = useState<Investment[]>([]);
   const [loading, setLoading] = useState(true);
   const [showCreate, setShowCreate] = useState(false);
@@ -108,7 +108,10 @@ function InvestmentsPage() {
               onView={() => openDetail(inv)}
               onApprove={() =>
                 approveInvestment({
-                  data: { callerId: profile!.id, investmentId: inv.id },
+                  data: {
+                    callerId: realProfile?.id ?? profile!.id,
+                    investmentId: inv.id,
+                  },
                 }).then(() => {
                   toast.success("Approved!");
                   fetch();
@@ -116,7 +119,10 @@ function InvestmentsPage() {
               }
               onReject={() =>
                 rejectInvestment({
-                  data: { callerId: profile!.id, investmentId: inv.id },
+                  data: {
+                    callerId: realProfile?.id ?? profile!.id,
+                    investmentId: inv.id,
+                  },
                 }).then(() => {
                   toast.success("Rejected.");
                   fetch();
@@ -542,7 +548,7 @@ function DetailModal({
   onClose: () => void;
   onRefresh: () => void;
 }) {
-  const { profile } = useAuth();
+  const { profile, realProfile } = useAuth();
   const [editing, setEditing] = useState(false);
   const [form, setForm] = useState({
     name: inv.name || "",
@@ -593,7 +599,10 @@ function DetailModal({
     }
     const timer = setTimeout(() => {
       searchUsers({
-        data: { callerId: profile!.id, query: newShareName.trim() },
+        data: {
+          callerId: realProfile?.id ?? profile!.id,
+          query: newShareName.trim(),
+        },
       })
         .then((results) => {
           setSearchResults(results);
@@ -605,7 +614,7 @@ function DetailModal({
         });
     }, 300);
     return () => clearTimeout(timer);
-  }, [newShareName, editing, profile]);
+  }, [newShareName, editing, profile, realProfile]);
 
   const handleSave = async () => {
     setSaving(true);

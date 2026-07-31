@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useAuth } from "@/lib/auth/auth-provider";
 import { useEffect, useState, useCallback } from "react";
 import {
@@ -33,7 +33,9 @@ export const Route = createFileRoute("/dashboard")({
 });
 
 function UserDashboard() {
-  const { profile, user, signOut } = useAuth();
+  const { profile, user, signOut, impersonatingProfile, stopImpersonating } =
+    useAuth();
+  const navigate = useNavigate();
   const [investments, setInvestments] = useState<Investment[]>([]);
   const [downlines, setDownlines] = useState<Profile[]>([]);
   const [commissions, setCommissions] = useState<
@@ -135,6 +137,25 @@ function UserDashboard() {
 
   return (
     <div className="min-h-screen bg-background">
+      {/* Impersonation banner */}
+      {impersonatingProfile && (
+        <div className="bg-yellow-500/20 border-b border-yellow-500/50 px-4 py-2 text-center text-sm">
+          <span className="text-yellow-400">
+            Viewing as{" "}
+            {impersonatingProfile.display_name || impersonatingProfile.email} (
+            {impersonatingProfile.user_id})
+          </span>
+          <button
+            onClick={async () => {
+              await stopImpersonating();
+              navigate({ to: "/admin" });
+            }}
+            className="ml-4 text-xs px-3 py-1 rounded bg-yellow-500/20 text-yellow-400 hover:bg-yellow-500/30"
+          >
+            Exit view
+          </button>
+        </div>
+      )}
       {/* Navbar */}
       <header className="border-b border-border bg-card/50 backdrop-blur-md sticky top-0 z-40">
         <div className="max-w-7xl mx-auto flex items-center justify-between px-6 py-3">
@@ -215,7 +236,7 @@ function UserDashboard() {
                 )}
                 {copied ? "Copied!" : "Copy link"}
               </button>
-              {typeof navigator !== "undefined" && navigator.share && (
+              {typeof navigator !== "undefined" && "share" in navigator && (
                 <button
                   onClick={shareReferral}
                   className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-border hover:border-primary text-xs sm:text-sm font-medium transition-colors shrink-0"

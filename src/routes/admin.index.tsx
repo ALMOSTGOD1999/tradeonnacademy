@@ -31,7 +31,7 @@ export const Route = createFileRoute("/admin/")({
 });
 
 function AdminDashboard() {
-  const { profile, isSuperAdmin } = useAuth();
+  const { profile, realProfile, isSuperAdmin } = useAuth();
   const [users, setUsers] = useState<Profile[]>([]);
   const [pending, setPending] = useState<Profile[]>([]);
   const [loading, setLoading] = useState(true);
@@ -39,11 +39,12 @@ function AdminDashboard() {
   const [copied, setCopied] = useState(false);
 
   const fetchData = useCallback(() => {
-    if (!profile?.id) return;
+    const callerId = realProfile?.id ?? profile?.id;
+    if (!callerId) return;
     Promise.all([
-      listUsers({ data: { callerId: profile.id } }),
+      listUsers({ data: { callerId } }),
       isSuperAdmin
-        ? getPendingUsers({ data: { callerId: profile.id } })
+        ? getPendingUsers({ data: { callerId } })
         : Promise.resolve([]),
     ])
       .then(([all, pendingUsers]) => {
@@ -52,7 +53,7 @@ function AdminDashboard() {
       })
       .catch(console.error)
       .finally(() => setLoading(false));
-  }, [profile?.id, isSuperAdmin]);
+  }, [profile?.id, realProfile?.id, isSuperAdmin]);
 
   useEffect(() => {
     fetchData();
@@ -301,7 +302,7 @@ function CreateModal({
   onClose: () => void;
   onDone: () => void;
 }) {
-  const { profile } = useAuth();
+  const { profile, realProfile } = useAuth();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -340,7 +341,8 @@ function CreateModal({
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!profile?.id) return;
+    const callerId = realProfile?.id ?? profile?.id;
+    if (!callerId) return;
     setSubmitting(true);
     try {
       const fields = {
@@ -351,14 +353,15 @@ function CreateModal({
         bankAccount,
         ifsc,
         pan,
+        investment: "",
       };
       if (isSuperAdmin) {
         const result = await createUser({
           data: {
-            callerId: profile.id,
+            callerId,
             ...fields,
             role,
-            parentUserId: parentTrdId || profile.user_id!,
+            parentUserId: parentTrdId || profile?.user_id || "TRD000001",
           },
         });
         toast.success(
@@ -366,7 +369,7 @@ function CreateModal({
         );
       } else {
         const result = await addUser({
-          data: { callerId: profile.id, ...fields },
+          data: { callerId, ...fields },
         });
         toast.success(
           `User created! TRD ID: ${result.trdId}. Pending super admin approval.`,
@@ -567,21 +570,22 @@ function PendingButton({
   action: "approve" | "reject";
   onAction: () => void;
 }) {
-  const { profile } = useAuth();
+  const { profile, realProfile } = useAuth();
   const [loading, setLoading] = useState(false);
 
   const handle = async () => {
-    if (!profile?.id) return;
+    const callerId = realProfile?.id ?? profile?.id;
+    if (!callerId) return;
     setLoading(true);
     try {
       if (action === "approve") {
         await approveUser({
-          data: { callerId: profile.id, targetUserId: userId },
+          data: { callerId, targetUserId: userId },
         });
         toast.success("User approved!");
       } else {
         await rejectUser({
-          data: { callerId: profile.id, targetUserId: userId },
+          data: { callerId, targetUserId: userId },
         });
         toast.success("User rejected and removed.");
       }

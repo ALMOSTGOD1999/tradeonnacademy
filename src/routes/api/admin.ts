@@ -484,6 +484,47 @@ export const searchUsers = createServerFn({ method: "GET" })
   });
 
 // ============================================================
+// impersonateUser — super admin mints a one-time login token for a target
+// ============================================================
+
+export const impersonateUser = createServerFn({ method: "POST" })
+  .validator((data: { callerId: string; targetUserId: string }) => data)
+  .handler(async ({ data }) => {
+    const { callerId, targetUserId } = data;
+    const supabase = createServerSupabase() as SupabaseClient;
+
+    const caller = await getProfile(supabase, callerId);
+    if (!caller || caller.role !== "super_admin") {
+      throw new Error("Only super admin can impersonate users.");
+    }
+
+    const target = await getProfile(supabase, targetUserId);
+    if (!target || !target.email) {
+      throw new Error("Target user not found.");
+    }
+
+    const { data: linkData, error } = await supabase.auth.admin.generateLink({
+      type: "magiclink",
+      email: target.email,
+    });
+    if (error || !linkData) {
+      throw new Error(
+        `Failed to create impersonation link: ${error?.message ?? "unknown"}`,
+      );
+    }
+
+    // action_link looks like .../verify?token=<raw>&type=magiclink&redirect_to=...
+    const params = new URL(linkData.action_link).searchParams;
+    const token = params.get("token");
+    const tokenHash = params.get("token_hash");
+    if (!token && !tokenHash) {
+      throw new Error("Failed to create impersonation token.");
+    }
+
+    return { token, tokenHash, email: target.email };
+  });
+
+// ============================================================
 // deleteUser — super admin deletes user (master key: cryptoisascam)
 // ============================================================
 

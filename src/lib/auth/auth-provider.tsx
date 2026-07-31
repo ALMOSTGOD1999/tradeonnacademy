@@ -4,20 +4,23 @@ import {
   useEffect,
   useState,
   useCallback,
+  useRef,
   type ReactNode,
 } from "react";
 import type { User, Session } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/client";
+import { impersonateUser } from "@/routes/api/admin";
 import type { UserRole, Profile } from "@/lib/supabase/types";
 
 interface AuthState {
   user: User | null;
   session: Session | null;
   profile: Profile | null;
+  realProfile: Profile | null;
   loading: boolean;
   impersonatingProfile: Profile | null;
-  startImpersonating: (targetProfile: Profile) => void;
-  stopImpersonating: () => void;
+  startImpersonating: (targetProfile: Profile) => Promise<void>;
+  stopImpersonating: () => Promise<void>;
   signIn: (
     email: string,
     password: string,
@@ -44,6 +47,38 @@ interface AuthState {
 
 const AuthContext = createContext<AuthState | undefined>(undefined);
 
+const IMP_STORAGE_KEY = "tradeonnacademy.impersonation";
+
+interface ImpersonationSnapshot {
+  savedSession: Session;
+  targetProfile: Profile;
+}
+
+function readImpersonationSnapshot(): ImpersonationSnapshot | null {
+  try {
+    const raw = sessionStorage.getItem(IMP_STORAGE_KEY);
+    return raw ? (JSON.parse(raw) as ImpersonationSnapshot) : null;
+  } catch {
+    return null;
+  }
+}
+
+function saveImpersonationSnapshot(snapshot: ImpersonationSnapshot) {
+  try {
+    sessionStorage.setItem(IMP_STORAGE_KEY, JSON.stringify(snapshot));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function clearImpersonationSnapshot() {
+  try {
+    sessionStorage.removeItem(IMP_STORAGE_KEY);
+  } catch {
+    // ignore storage errors
+  }
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [session, setSession] = useState<Session | null>(null);
@@ -51,6 +86,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
   const [impersonatingProfile, setImpersonatingProfile] =
     useState<Profile | null>(null);
+  const savedSessionRef = useRef<Session | null>(null);
 
   const supabase = createClient();
 
@@ -82,7 +118,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setSession(initialSession);
       setUser(initialSession?.user ?? null);
       if (initialSession?.user) {
-        fetchProfile(initialSession.user.id).then(setProfile);
+        fetchProfile(initialSession.user.id).then((p) => {
+          setProfile(p);
+          // Restore an in-progress impersonation after a page refresh so the
+          // "Viewing as / Exit view" banner and saved session survive.
+          const snapshot = readImpersonationSnapshot();
+          if (snapshot && snapshot.targetProfile.id === p?.id) {
+            setImpersonatingProfile(snapshot.targetProfile);
+            savedSessionRef.current = snapshot.savedSession;
+          }
+        });
       }
       setLoading(false);
     });
@@ -197,9 +242,84 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(null);
     setSession(null);
     setProfile(null);
+    setImpersonatingProfile(null);
+    savedSessionRef.current = null;
+    clearImpersonationSnapshot();
   };
 
-  const role: UserRole = impersonatingProfile?.role || profile?.role || "user";
+  // True impersonation: swap the real Supabase session to the target user.
+  // The original session is saved and restored by stopImpersonating().
+  const startImpersonating = async (targetProfile: Profile) => {
+    if (!profile?.id) return;
+    const {
+      data: { session: currentSession },
+    } = await supabase.auth.getSession();
+    if (!currentSession) return;
+
+    savedSessionRef.current = currentSession;
+    setImpersonatingProfile(targetProfile);
+    saveImpersonationSnapshot({
+      savedSession: currentSession,
+      targetProfile,
+    });
+
+    try {
+      const res = await impersonateUser({
+        data: { callerId: profile.id, targetUserId: targetProfile.id },
+      });
+      if (res.token) {
+        await supabase.auth.verifyOtp({
+          type: "magiclink",
+          token: res.token,
+          email: res.email,
+        });
+      } else if (res.tokenHash) {
+        await supabase.auth.verifyOtp({
+          type: "magiclink",
+          token_hash: res.tokenHash,
+        });
+      }
+      // Ensure the profile reflects the impersonated user before returning.
+      const {
+        data: { session: s },
+      } = await supabase.auth.getSession();
+      if (s?.user) {
+        const p = await fetchProfile(s.user.id);
+        if (p) setProfile(p);
+      }
+    } catch (err) {
+      // Roll back to the original session.
+      setImpersonatingProfile(null);
+      savedSessionRef.current = null;
+      clearImpersonationSnapshot();
+      await supabase.auth.setSession(currentSession);
+      throw err;
+    }
+  };
+
+  const stopImpersonating = async () => {
+    const snapshot = readImpersonationSnapshot();
+    const saved = savedSessionRef.current ?? snapshot?.savedSession ?? null;
+    savedSessionRef.current = null;
+    clearImpersonationSnapshot();
+    setImpersonatingProfile(null);
+    if (saved) {
+      await supabase.auth.setSession(saved);
+      // Ensure the profile reflects the real user before returning.
+      const {
+        data: { session: s },
+      } = await supabase.auth.getSession();
+      if (s?.user) {
+        const p = await fetchProfile(s.user.id);
+        if (p) setProfile(p);
+      }
+    }
+  };
+
+  // Authorization always follows the authenticated session profile. During
+  // impersonation the session itself belongs to the target user, so the app
+  // behaves exactly as if that user logged in.
+  const role: UserRole = profile?.role || "user";
 
   const displayProfile = impersonatingProfile || profile;
 
@@ -209,17 +329,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         user,
         session,
         profile: displayProfile,
+        realProfile: profile,
         loading,
         impersonatingProfile,
-        startImpersonating: (p) => setImpersonatingProfile(p),
-        stopImpersonating: () => setImpersonatingProfile(null),
+        startImpersonating,
+        stopImpersonating,
         signIn,
         signUp,
         signOut,
         refreshProfile,
         isAdmin: role === "admin" || role === "super_admin",
         isSuperAdmin: role === "super_admin",
-        isActive: displayProfile?.status === "active",
+        isActive: profile?.status === "active",
       }}
     >
       {children}

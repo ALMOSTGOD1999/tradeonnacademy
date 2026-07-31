@@ -149,23 +149,23 @@ function TreeNode({
   return (
     <div className="rounded-xl border border-border bg-card overflow-hidden">
       {/* Parent row */}
-      <div className="flex items-center gap-4 p-4 bg-muted/30">
-        <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold text-sm">
+      <div className="flex items-center gap-4 p-4 bg-muted/30 flex-wrap">
+        <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold text-sm shrink-0">
           <User className="w-5 h-5" />
         </div>
         <div className="flex-1 min-w-0">
           <div className="font-semibold truncate">
             {person.display_name || "Unnamed"}
           </div>
-          <div className="flex items-center gap-3 text-xs">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
             <span className="font-mono text-primary">{person.user_id}</span>
             <StatusBadge status={person.status} />
             <RoleBadge role={person.role} />
           </div>
         </div>
-        <div className="text-right text-xs text-muted-foreground">
+        <div className="basis-full sm:basis-auto flex items-center justify-between gap-3 pl-14 sm:pl-0 sm:block sm:text-right text-xs text-muted-foreground">
           <div>{children.length} below</div>
-          <div>{person.email}</div>
+          <div className="truncate min-w-0">{person.email}</div>
         </div>
       </div>
 
@@ -175,10 +175,10 @@ function TreeNode({
           {children.map((child) => (
             <div
               key={child.id}
-              className="flex items-center gap-3 p-3 pl-8 border-b border-border/50 last:border-0"
+              className="flex items-center gap-3 p-3 pl-8 border-b border-border/50 last:border-0 flex-wrap"
             >
-              <ChevronRight className="w-3 h-3 text-muted-foreground flex-shrink-0" />
-              <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center text-foreground font-bold text-xs flex-shrink-0">
+              <ChevronRight className="w-3 h-3 text-muted-foreground shrink-0" />
+              <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center text-foreground font-bold text-xs shrink-0">
                 <User className="w-4 h-4" />
               </div>
               <div className="flex-1 min-w-0">

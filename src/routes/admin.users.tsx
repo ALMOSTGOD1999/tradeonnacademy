@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useAuth } from "@/lib/auth/auth-provider";
 import { useEffect, useState, useCallback } from "react";
 import { listUsers, updateUserRole, deleteUser } from "@/routes/api/admin";
@@ -10,8 +10,10 @@ export const Route = createFileRoute("/admin/users")({
 });
 
 function AdminUsersPage() {
+  const navigate = useNavigate();
   const {
     profile: currentUser,
+    realProfile,
     refreshProfile,
     isSuperAdmin,
     startImpersonating,
@@ -25,11 +27,11 @@ function AdminUsersPage() {
 
   const fetchUsers = useCallback(() => {
     if (!currentUser?.id) return;
-    listUsers({ data: { callerId: currentUser.id } })
+    listUsers({ data: { callerId: realProfile?.id ?? currentUser.id } })
       .then(setUsers)
       .catch((err) => toast.error(err.message))
       .finally(() => setLoading(false));
-  }, [currentUser?.id]);
+  }, [currentUser?.id, realProfile?.id]);
 
   useEffect(() => {
     fetchUsers();
@@ -43,7 +45,7 @@ function AdminUsersPage() {
         data: {
           userId,
           role: newRole,
-          callerId: currentUser.id,
+          callerId: realProfile?.id ?? currentUser.id,
         },
       });
       toast.success(`Role updated to "${newRole}"`);
@@ -62,7 +64,7 @@ function AdminUsersPage() {
     try {
       await deleteUser({
         data: {
-          callerId: currentUser.id,
+          callerId: realProfile?.id ?? currentUser.id,
           targetUserId: userId,
           masterKey: key,
         },
@@ -226,7 +228,20 @@ function AdminUsersPage() {
                         {isSuperAdmin && !isSelf && (
                           <>
                             <button
-                              onClick={() => startImpersonating(u)}
+                              onClick={async () => {
+                                try {
+                                  await startImpersonating(u);
+                                  if (u.role === "user") {
+                                    navigate({ to: "/dashboard" });
+                                  }
+                                } catch (err) {
+                                  toast.error(
+                                    err instanceof Error
+                                      ? err.message
+                                      : "Failed to impersonate",
+                                  );
+                                }
+                              }}
                               className="text-xs px-2 py-1 rounded bg-primary/10 text-primary hover:bg-primary/20 mr-1"
                             >
                               Login as
