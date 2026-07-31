@@ -21,6 +21,7 @@ import {
   Copy,
   Check,
   Wallet,
+  Share2,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -60,9 +61,40 @@ function UserDashboard() {
 
   const copyReferral = () => {
     if (!referralLink) return;
-    navigator.clipboard.writeText(referralLink);
+    const fallback = () => {
+      const ta = document.createElement("textarea");
+      ta.value = referralLink;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+      } catch {
+        // ignore
+      }
+      document.body.removeChild(ta);
+    };
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(referralLink).catch(fallback);
+    } else {
+      fallback();
+    }
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
+  };
+
+  const shareReferral = async () => {
+    if (!referralLink || !navigator.share) return;
+    try {
+      await navigator.share({
+        title: "Tradeonn Academy",
+        text: "Join Tradeonn Academy through my link and start your trading journey!",
+        url: referralLink,
+      });
+    } catch {
+      // User dismissed the share sheet — nothing to do
+    }
   };
 
   const fetch = useCallback(() => {
@@ -153,6 +185,48 @@ function UserDashboard() {
             value={loading ? "..." : String(downlines.length)}
           />
         </div>
+
+        {/* Invite & Earn */}
+        {referralLink && (
+          <div className="rounded-2xl border border-border bg-card p-5 mb-8 bg-linear-to-r from-primary/10 to-transparent">
+            <div className="flex items-center gap-2 mb-1">
+              <Users className="w-4 h-4 text-primary" />
+              <h2 className="font-bold">Invite &amp; Earn</h2>
+            </div>
+            <p className="text-xs text-muted-foreground mb-3">
+              Share your link — when someone signs up through it, they join your
+              downline and you earn commissions.
+            </p>
+            <div className="flex items-center gap-2">
+              <input
+                readOnly
+                value={referralLink}
+                onFocus={(e) => e.currentTarget.select()}
+                className="flex-1 min-w-0 px-3 py-2.5 rounded-xl bg-muted border border-border focus:border-primary focus:outline-none text-xs font-mono text-primary truncate"
+              />
+              <button
+                onClick={copyReferral}
+                className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-primary text-primary-foreground text-xs sm:text-sm font-semibold shadow-glow hover:opacity-90 transition-opacity shrink-0"
+              >
+                {copied ? (
+                  <Check className="w-4 h-4" />
+                ) : (
+                  <Copy className="w-4 h-4" />
+                )}
+                {copied ? "Copied!" : "Copy link"}
+              </button>
+              {typeof navigator !== "undefined" && navigator.share && (
+                <button
+                  onClick={shareReferral}
+                  className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-border hover:border-primary text-xs sm:text-sm font-medium transition-colors shrink-0"
+                >
+                  <Share2 className="w-4 h-4" />
+                  <span className="hidden sm:inline">Share</span>
+                </button>
+              )}
+            </div>
+          </div>
+        )}
 
         <div className="flex items-center justify-between mb-6">
           <h2 className="text-xl font-bold">My Investments</h2>
