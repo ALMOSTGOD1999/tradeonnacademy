@@ -267,16 +267,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const res = await impersonateUser({
         data: { callerId: profile.id, targetUserId: targetProfile.id },
       });
-      if (res.token) {
+      if (res.hashedToken) {
         await supabase.auth.verifyOtp({
           type: "magiclink",
-          token: res.token,
-          email: res.email,
-        });
-      } else if (res.tokenHash) {
-        await supabase.auth.verifyOtp({
-          type: "magiclink",
-          token_hash: res.tokenHash,
+          token_hash: res.hashedToken,
         });
       }
       // Ensure the profile reflects the impersonated user before returning.

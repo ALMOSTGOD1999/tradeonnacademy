@@ -513,15 +513,14 @@ export const impersonateUser = createServerFn({ method: "POST" })
       );
     }
 
-    // action_link looks like .../verify?token=<raw>&type=magiclink&redirect_to=...
-    const params = new URL(linkData.action_link).searchParams;
-    const token = params.get("token");
-    const tokenHash = params.get("token_hash");
-    if (!token && !tokenHash) {
+    // generateLink returns the link properties under `properties`; the hashed
+    // token is used to verify the magic link programmatically via verifyOtp.
+    const hashedToken = linkData.properties?.hashed_token;
+    if (!hashedToken) {
       throw new Error("Failed to create impersonation token.");
     }
 
-    return { token, tokenHash, email: target.email };
+    return { hashedToken, email: target.email };
   });
 
 // ============================================================
